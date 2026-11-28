@@ -36,13 +36,6 @@ product-menu-drawer {
   background: rgba(var(--color-foreground), .35);
 }
 
-.pm-overlay {
-  position: fixed;
-  inset: var(--pm-overlay-top, 100vh) 0 0;
-  z-index: 1;
-  background: rgb(0 0 0 / var(--pm-overlay-opacity, 35%));
-}
-
 .pm-panel {
   position: absolute;
   top: 100%;
@@ -53,6 +46,7 @@ product-menu-drawer {
   max-height: calc(100dvh - var(--pm-offset, var(--header-height, 10rem)));
   overflow: auto;
   z-index: 2;
+  box-shadow: 0 100vmax 0 100vmax rgba(0, 0, 0, var(--pm-overlay-opacity, .35));
 }
 
 .pm-layout {

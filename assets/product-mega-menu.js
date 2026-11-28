@@ -1,15 +1,13 @@
 class ProductMegaMenu extends HTMLElement {
   connectedCallback() {
     this.events = new AbortController();
-    this.overlay = this.querySelector('[data-pm-overlay]');
     this.items = this.querySelectorAll('.pm-top');
     this.hover = matchMedia('(hover: hover)');
     this.desktop = matchMedia('(min-width: 990px)');
     const options = { signal: this.events.signal };
-    const updateOverlay = () => this.updateOverlay();
-    this.panelObserver = new ResizeObserver(updateOverlay);
-    window.addEventListener('resize', updateOverlay, options);
-    window.addEventListener('scroll', updateOverlay, { ...options, passive: true });
+    const updatePanelHeight = () => this.updatePanelHeight();
+    window.addEventListener('resize', updatePanelHeight, options);
+    window.addEventListener('scroll', updatePanelHeight, { ...options, passive: true });
 
     for (const item of this.items) {
       item.addEventListener('pointerenter', (event) => {
@@ -38,7 +36,7 @@ class ProductMegaMenu extends HTMLElement {
       if (!this.active?.contains(event.relatedTarget)) this.show();
     }, options);
     document.addEventListener('pointerdown', (event) => {
-      if (!this.contains(event.target) || event.target === this.overlay) this.show();
+      if (!this.contains(event.target)) this.show();
     }, options);
     document.addEventListener('keydown', (event) => {
       if (!this.active || event.key !== 'Escape') return;
@@ -64,25 +62,20 @@ class ProductMegaMenu extends HTMLElement {
       this.active.querySelector(':scope > button').setAttribute('aria-expanded', 'false');
       this.active.querySelector(':scope > .pm-panel').hidden = true;
     }
-    this.panelObserver.disconnect();
     this.active = next;
-    this.overlay.hidden = !next;
     this.closest('sticky-header')?.toggleAttribute('data-pm-open', Boolean(next));
     if (!next) return;
     button.setAttribute('aria-expanded', 'true');
     const panel = next.querySelector(':scope > .pm-panel');
     panel.hidden = false;
-    this.panelObserver.observe(panel);
-    this.updateOverlay();
+    this.updatePanelHeight();
   }
 
-  updateOverlay() {
+  updatePanelHeight() {
     const panel = this.active?.querySelector(':scope > .pm-panel');
     if (!panel) return;
     const top = Math.max(0, panel.getBoundingClientRect().top);
     panel.style.setProperty('--pm-offset', `${top}px`);
-    const bottom = Math.max(0, panel.getBoundingClientRect().bottom);
-    this.overlay.style.setProperty('--pm-overlay-top', `${bottom}px`);
   }
 
   select(id) {
@@ -99,7 +92,6 @@ class ProductMegaMenu extends HTMLElement {
     for (const button of this.active.querySelectorAll('.pm-categories button')) {
       button.setAttribute('aria-expanded', String(button.getAttribute('aria-controls') === id));
     }
-    this.updateOverlay();
   }
 }
 
