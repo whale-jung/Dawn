@@ -101,7 +101,7 @@
   <div>{{ section.settings['test-url'] }}</div>
 
   {% comment %} metaobject {% endcomment %}
-   <div></div>
+   <div>{{ section.settings.test-metaobject | json }}</div>
 </div>
 
 {% schema %}
