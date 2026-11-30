@@ -42,7 +42,6 @@
       assign ratio = 1
     endif
   -%}
-  
 
   <product-component view-event-payload="{{ card_product | standard_event_data: 'view', context: product_view_context | escape }}">
     <div class="card-wrapper product-card-wrapper underline-links-hover">
@@ -630,5 +629,5 @@
 {%- endif -%}
 
 <script>
-  console.log({{ card_product | json }})
-  </script>
+  console.log('product',{{ card_product | json }})
+</script>
