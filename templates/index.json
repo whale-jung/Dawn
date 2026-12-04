@@ -75,7 +75,10 @@
           "big-bottle",
           "middle-bottle",
           "small-bottle",
-          "home-menu"
+          "home-menu",
+          "coffe-mugs",
+          "water-bottle",
+          "water-mugs"
         ]
       }
     },
