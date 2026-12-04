@@ -8,11 +8,15 @@
     display: flex;
     gap: 12px;
   }
+
+  .collection-card {
+    
+  }
 {% endstyle %}
 <div class="section-{{ section.id }}-collection-list-box">
   <div class="section-{{ section.id }}-collection-list">
     {% for collection in section.settings.collection_list %}
-      <div>
+      <div class="collection-card">
         {{ collection.image.src | image_url: width: 200, height: 200 | image_tag }}
 
         {{ collection.title }}
