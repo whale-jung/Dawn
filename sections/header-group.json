@@ -14,6 +14,13 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
+        "announcement_x6yzye": {
+          "type": "announcement",
+          "settings": {
+            "text": "Welcome to kaka‘s store",
+            "link": ""
+          }
+        },
         "announcement_F4pDRD": {
           "type": "announcement",
           "settings": {
@@ -30,12 +37,13 @@
         }
       },
       "block_order": [
+        "announcement_x6yzye",
         "announcement_F4pDRD",
         "announcement_V8QBeE"
       ],
       "settings": {
         "auto_rotate": true,
-        "change_slides_speed": 2,
+        "change_slides_speed": 4,
         "color_scheme": "scheme-1",
         "show_line_separator": true,
         "show_social": false,
