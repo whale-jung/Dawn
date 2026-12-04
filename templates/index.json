@@ -66,6 +66,19 @@
         "banner-mask-opacity": 0.3
       }
     },
+    "test_collection_list_swiper_qgLWbN": {
+      "type": "test-collection-list-swiper",
+      "name": "Collection List Swiper",
+      "settings": {
+        "collection_list": [
+          "catagory-menu",
+          "big-bottle",
+          "middle-bottle",
+          "small-bottle",
+          "home-menu"
+        ]
+      }
+    },
     "featured_collection": {
       "type": "featured-collection",
       "settings": {
@@ -169,6 +182,7 @@
   },
   "order": [
     "test_slideshow_UT9TgM",
+    "test_collection_list_swiper_qgLWbN",
     "featured_collection",
     "test_settings_and_blocks_day7_W8KxJq",
     "test_diff_input_setting_KaBJeU"
