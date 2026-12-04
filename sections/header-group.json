@@ -20,10 +20,18 @@
             "text": "BLACK FRIDAY · UP TO 40% OFF",
             "link": "shopify://collections"
           }
+        },
+        "announcement_V8QBeE": {
+          "type": "announcement",
+          "settings": {
+            "text": "Free Shipping For Orders $79+",
+            "link": ""
+          }
         }
       },
       "block_order": [
-        "announcement_F4pDRD"
+        "announcement_F4pDRD",
+        "announcement_V8QBeE"
       ],
       "settings": {
         "auto_rotate": false,
@@ -34,7 +42,7 @@
         "enable_country_selector": false,
         "enable_language_selector": false,
         "bar-text-color": "#000000",
-        "bar-background-color": "#F3B04E"
+        "bar-background-color": "#FFAC33"
       }
     },
     "header": {
