@@ -32,7 +32,9 @@
         "show_line_separator": true,
         "show_social": false,
         "enable_country_selector": false,
-        "enable_language_selector": false
+        "enable_language_selector": false,
+        "bar-text-color": "#ffffff",
+        "bar-background-color": "#A15050"
       }
     },
     "header": {
