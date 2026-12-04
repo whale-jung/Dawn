@@ -1,11 +1,10 @@
 <div>
   {% for collection in section.settings.collection_list %}
     <div>
-      {{ collecto }}
-      <img src="{{ collection.image.src }}" alt="{{ collection.image.alt }}" />
+      {{ collection.image.src | image_url: width: 200, height: 200 }}
+
+      {{ collection.title }}
     </div>
-    {{ collection | json }}
-    {{ collection.image.src }}
   {% endfor %}
 </div>
 
