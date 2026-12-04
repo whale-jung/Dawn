@@ -47,23 +47,43 @@
         aria-label="{{ 'sections.header.announcement' | t }}"
         {{ section.blocks.first.shopify_attributes }}
       >
-        {%- if section.blocks.first.settings.text != blank -%}
-          {%- if section.blocks.first.settings.link != blank -%}
-            <a
-              href="{{ section.blocks.first.settings.link }}"
-              class="announcement-bar__link link link--text focus-inset animate-arrow"
+        {%- for block in section.blocks -%}
+          <div
+            class="slideshow__slide slider__slide grid__item grid--1-col"
+            id="Slide-{{ section.id }}-{{ forloop.index }}"
+            {{ block.shopify_attributes }}
+            role="group"
+            aria-roledescription="{{ 'sections.announcements.announcement' | t }}"
+            aria-label="{{ forloop.index }} {{ 'general.slider.of' | t }} {{ forloop.length }}"
+            tabindex="-1"
+          >
+            <div
+              class="announcement-bar__announcement"
+              role="region"
+              aria-label="{{ 'sections.header.announcement' | t }}"
             >
-          {%- endif -%}
-          <p class="announcement-bar__message h5">
-            <span>{{ section.blocks.first.settings.text | escape }}</span>
-            {% comment %} {%- if section.blocks.first.settings.link != blank -%}
-              {{- 'icon-arrow.svg' | inline_asset_content -}}
-            {%- endif -%} {% endcomment %}
-          </p>
-          {%- if section.blocks.first.settings.link != blank -%}
-            </a>
-          {%- endif -%}
-        {%- endif -%}
+              {%- if block.settings.text != blank -%}
+                {%- if block.settings.link != blank -%}
+                  <a
+                    href="{{ block.settings.link }}"
+                    class="announcement-bar__link link link--text focus-inset animate-arrow"
+                  >
+                {%- endif -%}
+                <p class="announcement-bar__message h5">
+                  <span>{{ block.settings.text | escape }}</span>
+                  {% comment %}
+                    {%- if block.settings.link != blank -%}
+                      {{- 'icon-arrow.svg' | inline_asset_content -}}
+                    {%- endif -%}
+                  {% endcomment %}
+                </p>
+                {%- if block.settings.link != blank -%}
+                  </a>
+                {%- endif -%}
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endfor -%}
       </div>
     {%- elsif section.blocks.size > 1 -%}
       <slideshow-component
@@ -116,9 +136,11 @@
                     {%- endif -%}
                     <p class="announcement-bar__message h5">
                       <span>{{ block.settings.text | escape }}</span>
-                      {% comment %} {%- if block.settings.link != blank -%}
-                        {{- 'icon-arrow.svg' | inline_asset_content -}}
-                      {%- endif -%} {% endcomment %}
+                      {% comment %}
+                        {%- if block.settings.link != blank -%}
+                          {{- 'icon-arrow.svg' | inline_asset_content -}}
+                        {%- endif -%}
+                      {% endcomment %}
                     </p>
                     {%- if block.settings.link != blank -%}
                       </a>
