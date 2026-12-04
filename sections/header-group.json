@@ -14,13 +14,6 @@
     "announcement-bar": {
       "type": "announcement-bar",
       "blocks": {
-        "announcement_x6yzye": {
-          "type": "announcement",
-          "settings": {
-            "text": "Welcome to kaka‘s store",
-            "link": ""
-          }
-        },
         "announcement_F4pDRD": {
           "type": "announcement",
           "settings": {
@@ -37,7 +30,6 @@
         }
       },
       "block_order": [
-        "announcement_x6yzye",
         "announcement_F4pDRD",
         "announcement_V8QBeE"
       ],
