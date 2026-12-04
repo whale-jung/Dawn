@@ -1,10 +1,11 @@
 <div>
-  
+  {% for collection in section.settings.collection_list %}
+    {{ collection.title | escape }}
+  {% endfor %}
   {{ section.settings.collection_list | json }}
 </div>
 
-<script>
-</script>
+<script></script>
 
 {% schema %}
 {
