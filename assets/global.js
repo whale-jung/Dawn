@@ -1031,11 +1031,9 @@ class SlideshowComponent extends SliderComponent {
     const animationClassIn = 'announcement-bar-slider--fade-in';
     const animationClassOut = 'announcement-bar-slider--fade-out';
 
-    const isFirstSlide = currentIndex === 0;
-    const isLastSlide = currentIndex === itemsCount - 1;
-
-    const shouldMoveNext = (button === 'next' && !isLastSlide) || (button === 'previous' && isFirstSlide);
-    const direction = shouldMoveNext ? 'next' : 'previous';
+    // Forward playback, including the wrap from the last announcement back to the
+    // first, always exits upward. `previous` is kept for an explicit previous action.
+    const direction = button === 'previous' ? 'previous' : 'next';
 
     currentSlide.classList.add(`${animationClassOut}-${direction}`);
     nextSlide.classList.add(`${animationClassIn}-${direction}`);
