@@ -1,8 +1,7 @@
 <div>
   {% for collection in section.settings.collection_list %}
-    {{ collection.title | escape }}
+    {{ collection.image.url | escape }}
   {% endfor %}
-  {{ section.settings.collection_list | json }}
 </div>
 
 <script></script>
