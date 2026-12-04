@@ -34,7 +34,7 @@
         "announcement_V8QBeE"
       ],
       "settings": {
-        "auto_rotate": false,
+        "auto_rotate": true,
         "change_slides_speed": 3,
         "color_scheme": "scheme-1",
         "show_line_separator": true,
@@ -42,7 +42,7 @@
         "enable_country_selector": false,
         "enable_language_selector": false,
         "bar-text-color": "#000000",
-        "bar-background-color": "#FFAC33"
+        "bar-background-color": "#ffac33"
       }
     },
     "header": {
