@@ -21,7 +21,9 @@
       <div class="collection-card">
         {{ collection.image.src | image_url: width: 200, height: 200 | image_tag }}
 
-        {{ collection.title }}
+        <div class="collection-card-title">
+          {{ collection.title }}
+        </div>
       </div>
     {% endfor %}
   </div>
