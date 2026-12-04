@@ -2,9 +2,8 @@
   {% for collection in section.settings.collection_list %}
     <div>
       <img src="{{ collection.image.url }}" alt="{{ collection.image.alt }}" />
-      {{ collection.image | escape }}
-
     </div>
+    {{ collection | json }}
   {% endfor %}
 </div>
 
