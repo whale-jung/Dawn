@@ -1,13 +1,13 @@
 {% style %}
   .section-{{ section.id }}-collection-list-box {
-
+    overflow: hidden;
+    background-color: var(--section-background-color);
   }
-    .section-{{ section.id }}-collection-list {
-      display: flex;
-      gap: 12px;
-      background-color: var(--section-background-color);
-      overflow: hidden;
-    }
+
+  .section-{{ section.id }}-collection-list {
+    display: flex;
+    gap: 12px;
+  }
 {% endstyle %}
 <div class="section-{{ section.id }}-collection-list-box">
   <div class="section-{{ section.id }}-collection-list">
