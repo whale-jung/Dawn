@@ -99,6 +99,9 @@
 
   {% comment %} url {% endcomment %}
   <div>{{ section.settings['test-url'] }}</div>
+
+  {% comment %} metaobject {% endcomment %}
+   <div>{{ section.settings.test-metaobject }}</div>
 </div>
 
 {% schema %}
@@ -150,7 +153,7 @@
       "type": "metaobject",
       "id": "test-metaobject",
       "label": "Test Metaobject",
-      "metaobject_type": "DEMO"
+      "metaobject_type": "custom_metaobject"
     },
     {
       "type": "page",
