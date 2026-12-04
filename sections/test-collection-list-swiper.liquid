@@ -1,7 +1,7 @@
 <div>
   {% for collection in section.settings.collection_list %}
     <div>
-      <img src="{{ collection.image.url }}" alt="{{ collection.image.alt }}" />
+      <img src="{{ collection.image.src }}" alt="{{ collection.image.alt }}" />
     </div>
     {{ collection | json }}
   {% endfor %}
