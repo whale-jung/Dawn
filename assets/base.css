@@ -2175,6 +2175,15 @@ input[type='checkbox'] {
 .announcement-bar .slider--everywhere {
   margin-bottom: 0;
   scroll-behavior: auto;
+  overflow-y: hidden;
+}
+
+.announcement-bar .slider-button {
+  display: none;
+}
+
+.announcement-bar .slider__slide {
+  overflow: hidden;
 }
 
 .utility-bar__grid .announcement-bar-slider {
@@ -2294,7 +2303,7 @@ input[type='checkbox'] {
 }
 
 .announcement-bar-slider--fade-in-next .announcement-bar__message {
-  --announcement-translate-from: -1.5rem;
+  --announcement-translate-from: 100%;
   /* Prevent flicker */
   opacity: 0;
   animation-name: translateAnnouncementSlideIn;
@@ -2302,7 +2311,7 @@ input[type='checkbox'] {
 }
 
 .announcement-bar-slider--fade-in-previous .announcement-bar__message {
-  --announcement-translate-from: 1.5rem;
+  --announcement-translate-from: -100%;
   /* Prevent flicker */
   opacity: 0;
   animation-name: translateAnnouncementSlideIn;
@@ -2310,34 +2319,34 @@ input[type='checkbox'] {
 }
 
 .announcement-bar-slider--fade-out-next .announcement-bar__message {
-  --announcement-translate-to: 1.5rem;
+  --announcement-translate-to: -100%;
   animation-name: translateAnnouncementSlideOut;
 }
 
 .announcement-bar-slider--fade-out-previous .announcement-bar__message {
-  --announcement-translate-to: -1.5rem;
+  --announcement-translate-to: 100%;
   animation-name: translateAnnouncementSlideOut;
 }
 
 @keyframes translateAnnouncementSlideIn {
   0% {
     opacity: 0;
-    transform: translateX(var(--announcement-translate-from));
+    transform: translateY(var(--announcement-translate-from));
   }
   100% {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
   }
 }
 
 @keyframes translateAnnouncementSlideOut {
   0% {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
   }
   100% {
     opacity: 0;
-    transform: translateX(var(--announcement-translate-to));
+    transform: translateY(var(--announcement-translate-to));
   }
 }
 
