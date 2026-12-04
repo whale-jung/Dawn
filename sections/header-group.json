@@ -17,21 +17,13 @@
         "announcement_F4pDRD": {
           "type": "announcement",
           "settings": {
-            "text": "Welcome to kaka‘s store",
-            "link": ""
-          }
-        },
-        "announcement-bar-0": {
-          "type": "announcement",
-          "settings": {
-            "text": "Welcome to our store test text overflow test text overflow",
-            "link": ""
+            "text": "BLACK FRIDAY · UP TO 40% OFF",
+            "link": "shopify://collections"
           }
         }
       },
       "block_order": [
-        "announcement_F4pDRD",
-        "announcement-bar-0"
+        "announcement_F4pDRD"
       ],
       "settings": {
         "auto_rotate": false,
@@ -41,22 +33,6 @@
         "show_social": false,
         "enable_country_selector": false,
         "enable_language_selector": false
-      }
-    },
-    "test_notification_k6gqBr": {
-      "type": "test-notification",
-      "name": "Notification",
-      "settings": {
-        "notification-text": "This is a notification!",
-        "notification-background-color": "#ffce63",
-        "notification-text-color": "#f21f1f",
-        "notification-close-button-switch": true,
-        "test-article": "news/my-first-blog",
-        "test-article-list": [
-          "news/my-first-blog",
-          "news/my-second-blog"
-        ],
-        "test-blog": ""
       }
     },
     "header": {
@@ -83,7 +59,6 @@
   },
   "order": [
     "announcement-bar",
-    "test_notification_k6gqBr",
     "header"
   ]
 }
