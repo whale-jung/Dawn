@@ -4,6 +4,7 @@
       <img src="{{ collection.image.src }}" alt="{{ collection.image.alt }}" />
     </div>
     {{ collection | json }}
+    {{ collection.image.src | json }}
   {% endfor %}
 </div>
 
