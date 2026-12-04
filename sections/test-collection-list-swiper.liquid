@@ -1,45 +1,88 @@
 {% style %}
-  .section-{{ section.id }}-collection-list-box {
-    overflow: hidden;
+  .section-{{ section.id }}-collection-scroller {
+    --horizontal-scroller-nav-size: 20px;
     background-color: var(--section-background-color);
-    padding: 24px;
+  }
+
+  @media screen and (min-width: 740px) {
+    .section-{{ section.id }}-collection-scroller {
+      --horizontal-scroller-nav-size: 30px;
+    }
+  }
+
+  @media screen and (min-width: 1000px) {
+    .section-{{ section.id }}-collection-scroller {
+      --horizontal-scroller-nav-size: 40px;
+    }
   }
 
   .section-{{ section.id }}-collection-list {
     display: grid;
     grid-auto-flow: column;
+    grid-template-rows: auto;
     gap: 12px;
+    width: max-content;
+    margin-inline: auto;
+    padding: 24px;
   }
 
-  .collection-card {
+  @media screen and (max-width: 699px) {
+    .section-{{ section.id }}-collection-list {
+      grid-template-rows: repeat(2, auto);
+    }
+  }
+
+  .section-{{ section.id }}-collection-scroller .collection-card {
+    width: 150px;
     background: #fff;
     display: flex;
     flex-direction: column;
   }
 
-  .collection-card img {
-    width: 240px;
+  @media screen and (min-width: 740px) {
+    .section-{{ section.id }}-collection-scroller .collection-card {
+      width: 240px;
+    }
   }
 
-  .collection-card-title {
+  @media screen and (min-width: 1000px) {
+    .section-{{ section.id }}-collection-scroller .collection-card {
+      width: 300px;
+    }
+  }
 
+  .section-{{ section.id }}-collection-scroller .collection-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .section-{{ section.id }}-collection-scroller .collection-card-title {
+    overflow-wrap: anywhere;
   }
 {% endstyle %}
-<div class="section-{{ section.id }}-collection-list-box">
-  <div class="section-{{ section.id }}-collection-list">
-    {% for collection in section.settings.collection_list %}
-      <div class="collection-card">
-        {{ collection.image.src | image_url: width: 200, height: 200 | image_tag }}
 
-        <div class="collection-card-title">
-          {{ collection.title }}
+<horizontal-scroller class="horizontal-scroller section-{{ section.id }}-collection-scroller">
+  {% render 'horizontal-scroller', direction: 'prev' %}
+
+  <div class="horizontal-scroller__viewport" data-viewport>
+    <div class="section-{{ section.id }}-collection-list">
+      {% for collection in section.settings.collection_list %}
+        <div class="collection-card">
+          {% if collection.image %}
+            {{ collection.image.src | image_url: width: 600, height: 600 | image_tag }}
+          {% endif %}
+
+          <div class="collection-card-title">
+            {{ collection.title }}
+          </div>
         </div>
-      </div>
-    {% endfor %}
+      {% endfor %}
+    </div>
   </div>
-</div>
 
-<script></script>
+  {% render 'horizontal-scroller', direction: 'next' %}
+</horizontal-scroller>
 
 {% schema %}
 {

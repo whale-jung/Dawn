@@ -1,0 +1,96 @@
+{% doc %}
+  Renders one button for a horizontal scroller and loads its shared behavior.
+  The sliding track stays in the parent, inside [data-viewport], because Liquid escapes HTML passed into a snippet.
+
+  @param {string} direction - `prev` or `next`
+
+  @example
+  <horizontal-scroller class="horizontal-scroller">
+    {% render 'horizontal-scroller', direction: 'prev' %}
+    <div class="horizontal-scroller__viewport" data-viewport>
+      <div class="track">...</div>
+    </div>
+    {% render 'horizontal-scroller', direction: 'next' %}
+  </horizontal-scroller>
+{% enddoc %}
+
+{% stylesheet %}
+  horizontal-scroller.horizontal-scroller {
+    position: relative;
+    display: block;
+  }
+
+  .horizontal-scroller__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .horizontal-scroller__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .horizontal-scroller__viewport {
+      scroll-behavior: auto;
+    }
+  }
+
+  .horizontal-scroller__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+    width: var(--horizontal-scroller-nav-size, 40px);
+    height: var(--horizontal-scroller-nav-size, 40px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #0000004d;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .horizontal-scroller__nav[hidden] {
+    display: none !important;
+  }
+
+  .horizontal-scroller__nav--prev {
+    left: 24px;
+  }
+
+  .horizontal-scroller__nav--next {
+    right: 24px;
+  }
+
+  .horizontal-scroller__nav svg {
+    width: 60%;
+    height: 60%;
+    pointer-events: none;
+  }
+
+  .horizontal-scroller__nav:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+{% endstylesheet %}
+
+{% if direction == 'prev' %}
+  <script src="{{ 'horizontal-scroller.js' | asset_url }}" defer="defer"></script>
+  <button type="button" class="horizontal-scroller__nav horizontal-scroller__nav--prev" data-prev aria-label="向左滑动" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+  </button>
+{% elsif direction == 'next' %}
+  <button type="button" class="horizontal-scroller__nav horizontal-scroller__nav--next" data-next aria-label="向右滑动" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+  </button>
+{% endif %}
