@@ -33,8 +33,8 @@
         "show_social": false,
         "enable_country_selector": false,
         "enable_language_selector": false,
-        "bar-text-color": "#ffffff",
-        "bar-background-color": "#A15050"
+        "bar-text-color": "#000000",
+        "bar-background-color": "#F3B04E"
       }
     },
     "header": {
