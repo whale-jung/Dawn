@@ -1,4 +1,45 @@
-<div>
+{% style %}
+  .section-{{ section.id }}-page-banner {
+    width: 100%;
+  }
+
+{% endstyle %}
+<div class="section-{{ section.id }}-page-banner">
+
 </div>
 
-{}
+{% schema %}
+{
+    "name": "Page Banner",
+    "tag": "section",
+    "class": "page-banner",
+    "settings": [
+        {
+            "type": "image_picker",
+            "id": "poster-img",
+            "label": "Poster",
+        },
+        {
+            "type": "video",
+            "id": "banner-video",
+            "label": "Video",
+        },
+        {
+            "type": "text",
+            "id": "banner-title",
+            "label": "Title",
+        },
+         {
+            "type": "textarea",
+            "id": "banner-description",
+            "label": "Description",
+        },
+        {
+            "type": "text",
+            "id": "button-text",
+            "label": "Button Text",
+            "default": "explore Gift Ideas"
+        }
+    ]
+}
+{% endschema %}
