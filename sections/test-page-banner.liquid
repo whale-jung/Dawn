@@ -1,51 +1,340 @@
-{% style %}
-  .section-{{ section.id }}-page-banner {
-    width: 100%;
+{%- liquid
+  assign banner_video = section.settings['banner-video']
+  assign poster = section.settings['poster-img']
+  assign banner_title = section.settings['banner-title']
+  assign banner_description = section.settings['banner-description']
+  assign button_text = section.settings['button-text']
+  assign anchor = section.settings['button-anchor'] | strip
+
+  if poster == blank and banner_video != blank
+    assign poster = banner_video.preview_image
+  endif
+
+  assign poster_alt = ''
+  if banner_video == blank and banner_title != blank
+    assign poster_alt = banner_title
+  endif
+
+  if anchor != blank
+    assign anchor_first = anchor | slice: 0, 1
+    if anchor_first != '#' and anchor contains '#'
+      assign anchor_href = anchor
+    elsif anchor_first != '#'
+      assign anchor_href = '#' | append: anchor
+    else
+      assign anchor_href = anchor
+    endif
+  endif
+
+  assign mp4_url = ''
+  assign mp4_type = 'video/mp4'
+  assign mp4_height = 0
+  assign hls_url = ''
+  assign hls_type = 'application/x-mpegURL'
+
+  if banner_video != blank
+    for source in banner_video.sources
+      if source.format == 'm3u8'
+        assign hls_url = source.url
+        assign hls_type = source.mime_type | default: 'application/x-mpegURL'
+      elsif source.format == 'mp4'
+        assign source_height = source.height | default: 0
+        if source_height >= mp4_height
+          assign mp4_height = source_height
+          assign mp4_url = source.url
+          assign mp4_type = source.mime_type | default: 'video/mp4'
+        endif
+      endif
+    endfor
+  endif
+-%}
+
+<style>
+  #PageBanner-{{ section.id }} {
     position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 32rem;
+    height: clamp(32rem, 72vh, 56rem);
+    overflow: hidden;
+    color: #fff;
+    background: #141414;
   }
 
-{% endstyle %}
-<div class="section-{{ section.id }}-page-banner">
-    
+  #PageBanner-{{ section.id }} .page-banner__media,
+  #PageBanner-{{ section.id }} .page-banner__shade {
+    position: absolute;
+    inset: 0;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__media video,
+  #PageBanner-{{ section.id }} .page-banner__media img,
+  #PageBanner-{{ section.id }} .page-banner__media .placeholder-svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__media video {
+    pointer-events: none;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__shade {
+    background: linear-gradient(
+      90deg,
+      rgba(12, 12, 12, 0.62) 0%,
+      rgba(12, 12, 12, 0.28) 46%,
+      rgba(12, 12, 12, 0.08) 100%
+    );
+    pointer-events: none;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-top: 4.8rem;
+    padding-bottom: 4.8rem;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.2rem;
+    max-width: 36rem;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__title {
+    margin: 0;
+    color: #fff;
+    font-family: var(--font-heading-family);
+    font-style: var(--font-heading-style);
+    font-weight: var(--font-heading-weight);
+    font-size: clamp(3.2rem, 5vw, 5.6rem);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__description {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 1.6rem;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__button {
+    margin-top: 0.8rem;
+  }
+
+  @media screen and (max-width: 749px) {
+    #PageBanner-{{ section.id }} {
+      height: auto;
+      min-height: 28rem;
+    }
+
+    #PageBanner-{{ section.id }} .page-banner__shade {
+      background: linear-gradient(180deg, rgba(12, 12, 12, 0.25) 0%, rgba(12, 12, 12, 0.62) 100%);
+    }
+
+    #PageBanner-{{ section.id }} .page-banner__copy {
+      max-width: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #PageBanner-{{ section.id }}.page-banner--has-poster .page-banner__video {
+      display: none;
+    }
+  }
+</style>
+
+<div
+  id="PageBanner-{{ section.id }}"
+  class="section-{{ section.id }}-page-banner{% if poster != blank %} page-banner--has-poster{% endif %}"
+>
+  <div class="page-banner__media">
+    {%- if poster != blank -%}
+      {{
+        poster
+        | image_url: width: 2000
+        | image_tag:
+          class: 'page-banner__image',
+          widths: '375, 550, 750, 1100, 1500, 2000',
+          sizes: '100vw',
+          alt: poster_alt,
+          loading: 'eager'
+      }}
+    {%- endif -%}
+
+    {%- if banner_video != blank -%}
+      <video
+        class="page-banner__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        disablepictureinpicture
+        aria-hidden="true"
+        {% if poster != blank %}
+          poster="{{ poster | image_url: width: 2000 }}"
+        {% endif %}
+      >
+        {%- if hls_url != blank -%}
+          <source src="{{ hls_url }}" type="{{ hls_type }}">
+        {%- endif -%}
+        {%- if mp4_url != blank -%}
+          <source src="{{ mp4_url }}" type="{{ mp4_type }}">
+        {%- elsif hls_url == blank -%}
+          {%- for source in banner_video.sources -%}
+            <source src="{{ source.url }}" type="{{ source.mime_type }}">
+          {%- endfor -%}
+        {%- endif -%}
+      </video>
+    {%- elsif poster == blank -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+  </div>
+
+  <div class="page-banner__shade" aria-hidden="true"></div>
+
+  <div class="page-banner__content page-width">
+    <div class="page-banner__copy">
+      {%- if banner_title != blank -%}
+        <h2 class="page-banner__title">{{ banner_title | escape }}</h2>
+      {%- endif -%}
+
+      {%- if banner_description != blank -%}
+        <p class="page-banner__description">{{ banner_description | escape }}</p>
+      {%- endif -%}
+
+      {%- if button_text != blank -%}
+        <a
+          class="page-banner__button button"
+          {% if anchor_href != blank %}
+            href="{{ anchor_href }}"
+            data-page-banner-anchor
+          {% else %}
+            role="link"
+            aria-disabled="true"
+          {% endif %}
+        >
+          {{ button_text | escape }}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
 </div>
+
+<script>
+  (function () {
+    const root = document.getElementById('PageBanner-{{ section.id }}');
+    if (!root) return;
+
+    const video = root.querySelector('video');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (video) {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      if (reduceMotion) {
+        video.removeAttribute('autoplay');
+        video.pause();
+      } else {
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(function () {});
+        }
+      }
+    }
+
+    const link = root.querySelector('[data-page-banner-anchor]');
+    if (!link) return;
+
+    link.addEventListener('click', function (event) {
+      const href = link.getAttribute('href') || '';
+      if (href.charAt(0) !== '#') return;
+
+      const target = document.getElementById(decodeURIComponent(href.slice(1)));
+      if (!target) return;
+
+      event.preventDefault();
+
+      const sticky = document.querySelector('sticky-header[data-sticky-type]');
+      const stickyType = sticky ? sticky.getAttribute('data-sticky-type') : '';
+      const offset =
+        sticky && (stickyType === 'always' || stickyType === 'reduce-logo-size')
+          ? sticky.getBoundingClientRect().height
+          : 0;
+      const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: reduceMotion ? 'auto' : 'smooth',
+      });
+
+      if (window.history && window.history.pushState) {
+        window.history.pushState(null, '', href);
+      }
+    });
+  })();
+</script>
 
 {% schema %}
 {
-    "name": "Page Banner",
-    "tag": "section",
-    "class": "page-banner",
-    "settings": [
-        {
-            "type": "image_picker",
-            "id": "poster-img",
-            "label": "Poster",
-        },
-        {
-            "type": "video",
-            "id": "banner-video",
-            "label": "Video",
-        },
-        {
-            "type": "text",
-            "id": "banner-title",
-            "label": "Title",
-        },
-         {
-            "type": "textarea",
-            "id": "banner-description",
-            "label": "Description",
-        },
-        {
-            "type": "text",
-            "id": "button-text",
-            "label": "Button Text",
-            "default": "explore Gift Ideas"
-        }
-    ],
-    "presets": [
-        {
-            "name": "Page Banner"
-        }
-    ]
+  "name": "Page Banner",
+  "tag": "section",
+  "class": "page-banner",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "poster-img",
+      "label": "Poster"
+    },
+    {
+      "type": "video",
+      "id": "banner-video",
+      "label": "Video"
+    },
+    {
+      "type": "text",
+      "id": "banner-title",
+      "label": "Title"
+    },
+    {
+      "type": "textarea",
+      "id": "banner-description",
+      "label": "Description"
+    },
+    {
+      "type": "text",
+      "id": "button-text",
+      "label": "Button Text",
+      "default": "explore Gift Ideas"
+    },
+    {
+      "type": "text",
+      "id": "button-anchor",
+      "label": "Button Anchor",
+      "info": "填写目标元素的 id，例如 gift-ideas 或 #gift-ideas。点击按钮会平滑滚动到该位置。"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Page Banner"
+    }
+  ]
 }
 {% endschema %}
