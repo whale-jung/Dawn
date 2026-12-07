@@ -51,16 +51,21 @@
 
 <style>
   #PageBanner-{{ section.id }} {
+    --page-banner-cream: #f4e7cf;
+    --page-banner-cream-soft: #f7f1e6;
+    --page-banner-gold: #e4c48a;
+    --page-banner-gold-hover: #efd3a0;
+    --page-banner-ink: #2a2418;
     position: relative;
     isolation: isolate;
     display: flex;
     align-items: center;
     width: 100%;
-    min-height: 32rem;
-    height: clamp(32rem, 72vh, 56rem);
+    min-height: 56rem;
+    height: calc(100svh - var(--header-height, 0px));
     overflow: hidden;
-    color: #fff;
-    background: #141414;
+    color: var(--page-banner-cream);
+    background: #0c1016;
   }
 
   #PageBanner-{{ section.id }} .page-banner__media,
@@ -87,9 +92,9 @@
   #PageBanner-{{ section.id }} .page-banner__shade {
     background: linear-gradient(
       90deg,
-      rgba(12, 12, 12, 0.62) 0%,
-      rgba(12, 12, 12, 0.28) 46%,
-      rgba(12, 12, 12, 0.08) 100%
+      rgba(6, 8, 14, 0.55) 0%,
+      rgba(6, 8, 14, 0.2) 34%,
+      rgba(6, 8, 14, 0) 62%
     );
     pointer-events: none;
   }
@@ -98,53 +103,125 @@
     position: relative;
     z-index: 1;
     width: 100%;
-    padding-top: 4.8rem;
-    padding-bottom: 4.8rem;
+    padding: 6rem max(2.4rem, 6.5vw);
   }
 
   #PageBanner-{{ section.id }} .page-banner__copy {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.2rem;
-    max-width: 36rem;
+    max-width: 68rem;
   }
 
   #PageBanner-{{ section.id }} .page-banner__title {
     margin: 0;
-    color: #fff;
-    font-family: var(--font-heading-family);
-    font-style: var(--font-heading-style);
-    font-weight: var(--font-heading-weight);
-    font-size: clamp(3.2rem, 5vw, 5.6rem);
-    line-height: 1.05;
-    letter-spacing: 0.02em;
+    max-width: 7.7em;
+    color: var(--page-banner-cream);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(4.2rem, 4.6vw, 6.8rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
   }
 
   #PageBanner-{{ section.id }} .page-banner__description {
-    margin: 0;
-    color: rgba(255, 255, 255, 0.92);
+    margin: 2.4rem 0 0;
+    max-width: 29em;
+    color: var(--page-banner-cream-soft);
+    font-family: var(--font-body-family);
     font-size: 1.6rem;
-    line-height: 1.5;
+    font-weight: 400;
+    line-height: 1.55;
     white-space: pre-line;
   }
 
   #PageBanner-{{ section.id }} .page-banner__button {
-    margin-top: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 3.2rem;
+    min-height: 5rem;
+    padding: 1.2rem 3.2rem;
+    border-radius: 0.8rem;
+    background: var(--page-banner-gold);
+    color: var(--page-banner-ink);
+    font-family: var(--font-body-family);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__button:hover {
+    background: var(--page-banner-gold-hover);
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__button:focus-visible {
+    outline: 0.2rem solid var(--page-banner-cream);
+    outline-offset: 0.3rem;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__button[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__toggle {
+    position: absolute;
+    z-index: 2;
+    right: 2.4rem;
+    bottom: 2.4rem;
+    display: grid;
+    place-items: center;
+    width: 5.6rem;
+    height: 5.6rem;
+    padding: 0;
+    border: 0.15rem solid rgba(244, 231, 207, 0.92);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--page-banner-cream);
+    cursor: pointer;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__toggle:hover {
+    background: rgba(244, 231, 207, 0.12);
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__toggle:focus-visible {
+    outline: 0.2rem solid var(--page-banner-cream);
+    outline-offset: 0.3rem;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__toggle-icon {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__toggle[data-state='playing'] .page-banner__icon-play,
+  #PageBanner-{{ section.id }} .page-banner__toggle[data-state='paused'] .page-banner__icon-pause {
+    display: none;
   }
 
   @media screen and (max-width: 749px) {
     #PageBanner-{{ section.id }} {
-      height: auto;
-      min-height: 28rem;
+      min-height: 52rem;
     }
 
-    #PageBanner-{{ section.id }} .page-banner__shade {
-      background: linear-gradient(180deg, rgba(12, 12, 12, 0.25) 0%, rgba(12, 12, 12, 0.62) 100%);
+    #PageBanner-{{ section.id }} .page-banner__content {
+      padding-top: 8rem;
+      padding-bottom: 8rem;
     }
 
-    #PageBanner-{{ section.id }} .page-banner__copy {
-      max-width: none;
+    #PageBanner-{{ section.id }} .page-banner__description {
+      max-width: 36em;
+    }
+
+    #PageBanner-{{ section.id }} .page-banner__toggle {
+      right: 1.6rem;
+      bottom: 1.6rem;
+      width: 4.8rem;
+      height: 4.8rem;
     }
   }
 
@@ -205,7 +282,7 @@
 
   <div class="page-banner__shade" aria-hidden="true"></div>
 
-  <div class="page-banner__content page-width">
+  <div class="page-banner__content">
     <div class="page-banner__copy">
       {%- if banner_title != blank -%}
         <h2 class="page-banner__title">{{ banner_title | escape }}</h2>
@@ -217,7 +294,7 @@
 
       {%- if button_text != blank -%}
         <a
-          class="page-banner__button button"
+          class="page-banner__button"
           {% if anchor_href != blank %}
             href="{{ anchor_href }}"
             data-page-banner-anchor
@@ -231,6 +308,15 @@
       {%- endif -%}
     </div>
   </div>
+
+  {%- if banner_video != blank -%}
+    <button type="button" class="page-banner__toggle" data-page-banner-toggle data-state="playing" aria-label="Pause video">
+      <svg class="page-banner__toggle-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <rect class="page-banner__icon-pause" x="7" y="7" width="10" height="10" rx="1.6" fill="currentColor"></rect>
+        <path class="page-banner__icon-play" d="M9 6.8v10.4L18 12 9 6.8z" fill="currentColor"></path>
+      </svg>
+    </button>
+  {%- endif -%}
 </div>
 
 <script>
@@ -239,7 +325,14 @@
     if (!root) return;
 
     const video = root.querySelector('video');
+    const toggle = root.querySelector('[data-page-banner-toggle]');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function setVideoState(playing) {
+      if (!toggle) return;
+      toggle.dataset.state = playing ? 'playing' : 'paused';
+      toggle.setAttribute('aria-label', playing ? 'Pause video' : 'Play video');
+    }
 
     if (video) {
       video.muted = true;
@@ -249,11 +342,32 @@
       if (reduceMotion) {
         video.removeAttribute('autoplay');
         video.pause();
+        setVideoState(false);
       } else {
+        setVideoState(true);
         const playPromise = video.play();
         if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(function () {});
+          playPromise.catch(function () {
+            setVideoState(false);
+          });
         }
+      }
+
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          if (video.paused) {
+            const playPromise = video.play();
+            setVideoState(true);
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(function () {
+                setVideoState(false);
+              });
+            }
+          } else {
+            video.pause();
+            setVideoState(false);
+          }
+        });
       }
     }
 
@@ -311,24 +425,30 @@
     {
       "type": "text",
       "id": "banner-title",
-      "label": "Title"
+      "label": "Title",
+      "default": "Up to 60% off on the greatest gifts."
     },
     {
       "type": "textarea",
       "id": "banner-description",
-      "label": "Description"
+      "label": "Description",
+      "default": "Find the perfect holiday present for your nearest and dearest. Give the gift of feeling and looking good."
+    },
+    {
+      "type": "header",
+      "content": "按钮"
     },
     {
       "type": "text",
       "id": "button-text",
-      "label": "Button Text",
-      "default": "explore Gift Ideas"
+      "label": "按钮文字",
+      "default": "Explore Gift Ideas"
     },
     {
       "type": "text",
       "id": "button-anchor",
-      "label": "Button Anchor",
-      "info": "填写目标元素的 id，例如 gift-ideas 或 #gift-ideas。点击按钮会平滑滚动到该位置。"
+      "label": "按钮锚点",
+      "info": "填写目标元素的 id，例如 gift-ideas 或 #gift-ideas。页面上需要有对应 id 的元素，点击按钮会滚动到那里。"
     }
   ],
   "presets": [
