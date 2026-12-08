@@ -25,12 +25,58 @@
         "banner-video": "shopify://files/videos/C0020.MP4",
         "banner-title": "Up to 60% off on the greatest gifts.",
         "banner-description": "Find the  perfect holiday present for your nearest and dearest. Give the gift of feeling and looking good.",
-        "button-text": "explore Gift Ideas"
+        "button-text": "explore Gift Ideas",
+        "button-anchor": ""
+      }
+    },
+    "test_service_info_marquee_Yg6BXh": {
+      "type": "test-service-info-marquee",
+      "blocks": {
+        "item_E8KCqU": {
+          "type": "item",
+          "settings": {
+            "text": "30-day returns",
+            "icon": "return"
+          }
+        },
+        "item_B4yfbn": {
+          "type": "item",
+          "settings": {
+            "text": "Free shipping",
+            "icon": "truck"
+          }
+        },
+        "item_NKGrpU": {
+          "type": "item",
+          "settings": {
+            "text": "1-year warranty",
+            "icon": "lock"
+          }
+        }
+      },
+      "block_order": [
+        "item_E8KCqU",
+        "item_B4yfbn",
+        "item_NKGrpU"
+      ],
+      "name": "test-Service info",
+      "settings": {
+        "font": "assistant_n5",
+        "font_size": 14,
+        "text_color": "#241A10",
+        "icon_color": "#A07935",
+        "background_color": "linear-gradient(90deg, rgba(244, 222, 182, 1), rgba(233, 187, 111, 1) 100%)",
+        "scroll_duration": 36,
+        "item_gap": 48,
+        "icon_size": 16,
+        "padding_top": 16,
+        "padding_bottom": 16
       }
     }
   },
   "order": [
     "main",
-    "test_page_banner_9VL6tT"
+    "test_page_banner_9VL6tT",
+    "test_service_info_marquee_Yg6BXh"
   ]
 }
