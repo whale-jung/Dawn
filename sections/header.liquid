@@ -108,13 +108,24 @@
   }
 </style>
 
+{%- liquid
+  assign holiday_header_static = false
+  if template.suffix == 'holiday-page' or page.handle == 'holiday-page'
+    assign holiday_header_static = true
+  endif
+-%}
+
 {%- style -%}
   .header {
     padding: {{ section.settings.padding_top | times: 0.5 | round: 0 }}px 3rem {{ section.settings.padding_bottom | times: 0.5 | round: 0 }}px 3rem;
   }
 
   .section-header {
-    position: sticky; /* This is for fixing a Safari z-index issue. PR #2147 */
+    {% if holiday_header_static %}
+      position: relative;
+    {% else %}
+      position: sticky; /* This is for fixing a Safari z-index issue. PR #2147 */
+    {% endif %}
     margin-bottom: {{ section.settings.margin_bottom | times: 0.75 | round: 0 }}px;
   }
 
@@ -145,7 +156,7 @@
 {% liquid
   assign header_tag = 'div'
 
-  if section.settings.sticky_header_type != 'none'
+  if section.settings.sticky_header_type != 'none' and holiday_header_static == false
     assign header_tag = 'sticky-header'
   endif
 %}
