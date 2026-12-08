@@ -1,0 +1,173 @@
+{% doc %}
+  Renders a countdown that ticks once a second until a shop-timezone end time.
+
+  Pass `ends_at` as `YYYY-MM-DD HH:mm:ss` in the shop timezone, for example `2026-12-31 23:59:59`.
+  The snippet converts that wall time to a UTC timestamp with the shop's current UTC offset.
+  Each instance keeps its own timer and clears it when the element is removed.
+
+  @param {string} ends_at - End time in the shop timezone
+  @param {string} [day_label] - Label under the day value
+  @param {string} [hour_label] - Label under the hour value
+  @param {string} [minute_label] - Label under the minute value
+  @param {string} [second_label] - Label under the second value
+  @param {string} [prefix] - Screen-reader text before the remaining time
+  @param {string} [ended_text] - Screen-reader text after the countdown reaches zero
+
+  @example
+  {% render 'activity-countdown', ends_at: '2026-12-31 23:59:59' %}
+{% enddoc %}
+
+{% liquid
+  assign day_label = day_label | default: 'Days'
+  assign hour_label = hour_label | default: 'Hours'
+  assign minute_label = minute_label | default: 'Minutes'
+  assign second_label = second_label | default: 'Seconds'
+  assign prefix = prefix | default: 'Ends in'
+  assign ended_text = ended_text | default: 'Offer ended'
+  assign wall = ends_at | strip
+
+  assign valid_end = false
+  if wall.size == 19
+    assign separator_date = wall | slice: 4, 1
+    assign separator_month = wall | slice: 7, 1
+    assign separator_time = wall | slice: 10, 1
+    assign separator_hour = wall | slice: 13, 1
+    assign separator_minute = wall | slice: 16, 1
+    if separator_date == '-' and separator_month == '-' and separator_time == ' ' and separator_hour == ':' and separator_minute == ':'
+      assign valid_end = true
+    endif
+  endif
+
+  if valid_end
+    assign utc_stamp = wall | append: ' +0000' | date: '%s' | plus: 0
+    assign offset_raw = 'now' | date: '%z'
+    assign offset_sign = offset_raw | slice: 0, 1
+    assign offset_hours = offset_raw | slice: 1, 2 | plus: 0
+    assign offset_minutes = offset_raw | slice: 3, 2 | plus: 0
+    assign offset_hour_seconds = offset_hours | times: 3600
+    assign offset_minute_seconds = offset_minutes | times: 60
+    assign offset_seconds = offset_hour_seconds | plus: offset_minute_seconds
+    if offset_sign == '-'
+      assign signed_offset = 0 | minus: offset_seconds
+    else
+      assign signed_offset = offset_seconds
+    endif
+    assign end_unix = utc_stamp | minus: signed_offset
+    if utc_stamp <= 0 or end_unix <= 0
+      assign valid_end = false
+    endif
+  endif
+
+  if valid_end
+    assign now_unix = 'now' | date: '%s' | plus: 0
+    assign remaining = end_unix | minus: now_unix
+    if remaining < 0
+      assign remaining = 0
+    endif
+    assign days = remaining | divided_by: 86400
+    assign day_remainder = remaining | modulo: 86400
+    assign hours = day_remainder | divided_by: 3600
+    assign hour_remainder = day_remainder | modulo: 3600
+    assign minutes = hour_remainder | divided_by: 60
+    assign seconds = hour_remainder | modulo: 60
+    assign hours_display = hours
+    assign minutes_display = minutes
+    assign seconds_display = seconds
+    if hours < 10
+      assign hours_display = hours | prepend: '0'
+    endif
+    if minutes < 10
+      assign minutes_display = minutes | prepend: '0'
+    endif
+    if seconds < 10
+      assign seconds_display = seconds | prepend: '0'
+    endif
+    assign end_ms = end_unix | times: 1000
+    if remaining == 0
+      assign summary = ended_text
+    else
+      assign summary = prefix | append: ' ' | append: days | append: ' ' | append: day_label | append: ' ' | append: hours_display | append: ' ' | append: hour_label | append: ' ' | append: minutes_display | append: ' ' | append: minute_label | append: ' ' | append: seconds_display | append: ' ' | append: second_label
+    endif
+  endif
+%}
+
+{% if valid_end %}
+  <script src="{{ 'activity-countdown.js' | asset_url }}" defer></script>
+  <activity-countdown
+    class="activity-countdown"
+    role="timer"
+    data-end="{{ end_ms }}"
+    data-prefix="{{ prefix | escape }}"
+    data-ended-text="{{ ended_text | escape }}"
+    {% if remaining == 0 %}
+      data-ended="true"
+    {% endif %}
+  >
+    <div class="activity-countdown__units" aria-hidden="true">
+      <div class="activity-countdown__unit" data-unit="days">
+        <span class="activity-countdown__value" data-value>{{ days }}</span>
+        <span class="activity-countdown__label" data-label>{{ day_label | escape }}</span>
+      </div>
+      <div class="activity-countdown__unit" data-unit="hours">
+        <span class="activity-countdown__value" data-value>{{ hours_display }}</span>
+        <span class="activity-countdown__label" data-label>{{ hour_label | escape }}</span>
+      </div>
+      <div class="activity-countdown__unit" data-unit="minutes">
+        <span class="activity-countdown__value" data-value>{{ minutes_display }}</span>
+        <span class="activity-countdown__label" data-label>{{ minute_label | escape }}</span>
+      </div>
+      <div class="activity-countdown__unit" data-unit="seconds">
+        <span class="activity-countdown__value" data-value>{{ seconds_display }}</span>
+        <span class="activity-countdown__label" data-label>{{ second_label | escape }}</span>
+      </div>
+    </div>
+    <p class="visually-hidden" data-remaining-text>{{ summary | escape }}</p>
+  </activity-countdown>
+{% endif %}
+
+{% stylesheet %}
+  activity-countdown.activity-countdown {
+    display: block;
+    color: inherit;
+  }
+
+  activity-countdown.activity-countdown[hidden] {
+    display: none !important;
+  }
+
+  .activity-countdown__units {
+    display: flex;
+    gap: 6px;
+  }
+
+  .activity-countdown__unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 42px;
+    padding: 6px 5px 5px;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    border-radius: 6px;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    line-height: 1;
+  }
+
+  .activity-countdown__value {
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .activity-countdown__label {
+    margin-top: 4px;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    opacity: 0.78;
+  }
+
+  activity-countdown[data-ended] .activity-countdown__value {
+    opacity: 0.55;
+  }
+{% endstylesheet %}

@@ -1,15 +1,13 @@
 {% doc %}
-  Renders black friday count down in the main product.
+  Renders the black friday activity card, with the shared countdown on the right.
 
-  @param {object} [block] - card message;
-  @param {boolean} [isMobile] - is mobile or not mobile;
+  @param {object} block - Product block settings for the card and its end time
 
   @example
-  {% render 'test-black-friday-activity-countdown' %}
+  {% render 'test-black-friday-activity-countdown', block: block %}
 {% enddoc %}
 
-<div class="section-{{ section.id }}-black-friday-activity-card">
-  {% comment %} 卡片左侧 {% endcomment %}
+<div class="section-{{ section.id }}-black-friday-activity-card" {{ block.shopify_attributes }}>
   <div class="section-{{ section.id }}-black-friday-activity-msg">
     <div class="section-{{ section.id }}-black-friday-activity-title">
       {{ block.settings['activity-title'] }}
@@ -24,37 +22,27 @@
     </div>
   </div>
 
-  {% comment %} 卡片右侧 {% endcomment %}
   <div class="section-{{ section.id }}-black-friday-countdown">
-    <div class="section-{{ section.id }}-black-friday-countdown-title">
-    </div>3
-    <div class="section-{{ section.id }}-black-friday-countdown-date">
-      {{ day }} - {{ hour }} - {{ minute }} - {{ second }}
-    </div>
+    {% render 'activity-countdown', ends_at: section.settings['activity-end'] %}
   </div>
 </div>
 
-<script>
-  var day = 8;
-  var hour = 1;
-  var minute = 12;
-  var second = 45;
-</script>
-
 {% style %}
-  /* 卡片 */
   .section-{{ section.id }}-black-friday-activity-card {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 12px 16px;
     padding: 16px;
     border-radius: {{ block.settings.activity-card-border-radius }}px;
     background: {{ block.settings.activity-card-background-color }};
   }
 
-  /* 卡片左侧 */
   .section-{{ section.id }}-black-friday-activity-msg {
     line-height: 1;
+    min-width: 0;
+    flex: 1 1 180px;
   }
 
   .section-{{ section.id }}-black-friday-activity-title {
@@ -64,12 +52,9 @@
 
   .section-{{ section.id }}-black-friday-activity-discount-msg {
     line-height: 1.5;
-    /* color: {{ block.settings.activity-discount-message-color }}; */
     background: {{ block.settings.activity-discount-message-color }};
-    /* 背景裁剪到文字轮廓，webkit前缀不能少（Safari） */
     -webkit-background-clip: text;
     background-clip: text;
-    /* 文字填充透明，透出下面渐变背景 */
     -webkit-text-fill-color: transparent;
     font-size: {{ block.settings.activity-discount-message-font-size }}px;
   }
@@ -79,8 +64,14 @@
     font-size: {{ block.settings.activity-prompt-font-size }}px;
   }
 
-  /* 卡片右侧 */
   .section-{{ section.id }}-black-friday-countdown {
-    color: #fff;
+    flex: 0 0 auto;
+    margin-left: auto;
+    color: #e5d09f;
+  }
+
+  .section-{{ section.id }}-black-friday-countdown .activity-countdown__units {
+    width: max-content;
+    margin-left: auto;
   }
 {% endstyle %}
