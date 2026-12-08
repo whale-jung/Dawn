@@ -1,0 +1,36 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "padding_top": 28,
+        "padding_bottom": 28
+      }
+    },
+    "test_page_banner_9VL6tT": {
+      "type": "test-page-banner",
+      "name": "Page Banner",
+      "settings": {
+        "poster-img": "shopify://shop_images/CAFECUP_LisaCongdon_01.jpg",
+        "banner-video": "shopify://files/videos/C0020.MP4",
+        "banner-title": "Up to 60% off on the greatest gifts.",
+        "banner-description": "Find the  perfect holiday present for your nearest and dearest. Give the gift of feeling and looking good.",
+        "button-text": "explore Gift Ideas"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "test_page_banner_9VL6tT"
+  ]
+}
