@@ -79,8 +79,15 @@
       "settings": {
         "nav_label": "Page sections",
         "color_scheme": "",
-        "highlight_color": "#E3C18F",
-        "anchors": []
+        "highlight_color": "#e3c18f",
+        "anchors": [
+          "offers",
+          "shop-by-budget",
+          "best-sellers",
+          "shop-by-recipient",
+          "testimonials",
+          "faq"
+        ]
       }
     },
     "featured_collection_xn6PBF": {
