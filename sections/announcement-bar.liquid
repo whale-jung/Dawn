@@ -1,8 +1,8 @@
 {%- liquid
-  assign show_announcement_bar = false
+  assign show_announcement_bar = true
   if request.page_type == 'page'
     if template.suffix == 'holiday-page' or page.handle == 'holiday-page'
-      assign show_announcement_bar = true
+      assign show_announcement_bar = false
     endif
   endif
 -%}
