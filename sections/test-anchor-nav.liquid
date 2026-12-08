@@ -49,6 +49,7 @@
         if (this.ready) return;
         this.sectionEl = this.closest('.shopify-section');
         this.list = this.querySelector('.anchor-nav__list');
+        this.scroller = this.querySelector('.anchor-nav__nav');
         this.links = [...this.querySelectorAll('a[data-target-id]')];
         if (!this.sectionEl || !this.list) return;
 
@@ -61,6 +62,7 @@
         this.marker = document.createElement('div');
         this.marker.className = 'anchor-nav-marker';
         this.marker.setAttribute('aria-hidden', 'true');
+        this.marker.appendChild(document.createElement('span'));
         this.sectionEl.before(this.marker);
 
         this.onScroll = this.onScroll.bind(this);
@@ -154,6 +156,8 @@
 
       updateStuck() {
         const stuck = this.marker.getBoundingClientRect().top < 0;
+        const height = stuck ? `${this.offsetHeight}px` : '0px';
+        if (this.marker.style.height !== height) this.marker.style.height = height;
         this.sectionEl.classList.toggle('is-stuck', stuck);
       }
 
@@ -203,9 +207,12 @@
       }
 
       scrollLinkIntoView(link, animate) {
-        if (this.list.scrollWidth <= this.list.clientWidth + 1) return;
-        const left = link.offsetLeft - (this.list.clientWidth - link.offsetWidth) / 2;
-        this.list.scrollTo({
+        const scroller = this.scroller || this.list;
+        if (!scroller || scroller.scrollWidth <= scroller.clientWidth + 1) return;
+        const scrollerRect = scroller.getBoundingClientRect();
+        const linkRect = link.getBoundingClientRect();
+        const left = scroller.scrollLeft + (linkRect.left - scrollerRect.left) - (scroller.clientWidth - linkRect.width) / 2;
+        scroller.scrollTo({
           left,
           behavior: animate && !this.motion.matches ? 'smooth' : 'auto',
         });

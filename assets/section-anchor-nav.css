@@ -5,14 +5,29 @@
   z-index: 3;
 }
 
+.anchor-nav-section.is-stuck {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 0.1rem solid rgba(255, 255, 255, 0.25);
+  box-shadow: rgba(0, 0, 0, 0.04) 0 0.8rem 3rem 0, rgba(255, 255, 255, 0.15) 0 0.1rem 0 0 inset;
+}
+
 .anchor-nav-marker {
-  display: block;
+  display: block !important;
   height: 0;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   border: 0;
+  font-size: 0;
+  line-height: 0;
   pointer-events: none;
-  visibility: hidden;
 }
 
 html:has(.anchor-nav-section) {
@@ -22,36 +37,35 @@ html:has(.anchor-nav-section) {
 
 .anchor-nav {
   display: block;
-  background-color: rgb(var(--color-background));
-  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.08);
-  transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  background-color: rgba(252, 245, 234, 1);
+  border-bottom: 0.1rem solid rgba(0, 0, 0, 0.05);
 }
 
 .anchor-nav-section.is-stuck .anchor-nav {
-  background-color: rgba(var(--color-background), 0.45);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border-bottom-color: rgba(255, 255, 255, 0.28);
-  box-shadow: rgba(0, 0, 0, 0.04) 0 0.8rem 3rem 0, rgba(255, 255, 255, 0.2) 0 0.1rem 0 0 inset;
+  background-color: transparent;
+  border-bottom-color: transparent;
 }
 
-.anchor-nav__list {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: safe center;
-  flex-wrap: nowrap;
-  gap: 2rem;
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: 1.2rem 1.5rem;
+.anchor-nav__nav {
   overflow-x: auto;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
 
-.anchor-nav__list::-webkit-scrollbar {
+.anchor-nav__nav::-webkit-scrollbar {
   display: none;
+}
+
+.anchor-nav__list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 2rem;
+  width: max-content;
+  min-width: 100%;
+  margin: 0 auto;
+  padding: 1.2rem 1.5rem;
 }
 
 .anchor-nav__link {
@@ -64,7 +78,6 @@ html:has(.anchor-nav-section) {
   color: rgb(var(--color-foreground));
   font-family: var(--font-body-family);
   font-style: var(--font-body-style);
-  font-weight: 600;
   font-size: 1.6rem;
   line-height: 1.2;
   letter-spacing: 0;
@@ -117,7 +130,6 @@ span.anchor-nav__link {
 
 @media screen and (max-width: 1023px) {
   .anchor-nav__list {
-    justify-content: flex-start;
     gap: 0.8rem;
   }
 
