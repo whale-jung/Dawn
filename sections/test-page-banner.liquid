@@ -59,7 +59,7 @@
     position: relative;
     isolation: isolate;
     display: flex;
-    align-items: center;
+    align-items: stretch;
     width: 100%;
     min-height: 56rem;
     height: calc(100svh - var(--header-height, 0px));
@@ -102,8 +102,16 @@
   #PageBanner-{{ section.id }} .page-banner__content {
     position: relative;
     z-index: 1;
+    display: flex;
+    align-items: center;
     width: 100%;
     padding: 6rem max(2.4rem, 6.5vw);
+  }
+
+  #PageBanner-{{ section.id }} .page-banner__heading {
+    display: flex;
+    align-items: center;
+    max-width: 100%;
   }
 
   #PageBanner-{{ section.id }} .page-banner__copy {
@@ -176,6 +184,7 @@
     place-items: center;
     width: 5.6rem;
     height: 5.6rem;
+    margin: 0;
     padding: 0;
     border: 0.3rem solid rgba(244, 231, 207, 0.92);
     border-radius: 50%;
@@ -205,28 +214,70 @@
 
   @media screen and (max-width: 749px) {
     #PageBanner-{{ section.id }} {
+      align-items: flex-end;
       min-height: 52rem;
     }
 
+    #PageBanner-{{ section.id }} .page-banner__shade {
+      background: linear-gradient(
+        180deg,
+        rgba(6, 8, 14, 0) 42%,
+        rgba(6, 8, 14, 0.28) 68%,
+        rgba(6, 8, 14, 0.62) 100%
+      );
+    }
+
     #PageBanner-{{ section.id }} .page-banner__content {
-      padding-top: 8rem;
-      padding-bottom: 8rem;
+      align-items: flex-end;
+      width: 100%;
+      padding: 3.2rem 1.6rem 1.6rem;
+    }
+
+    #PageBanner-{{ section.id }} .page-banner__copy {
+      width: 100%;
+      max-width: none;
+    }
+
+    #PageBanner-{{ section.id }} .page-banner__heading {
+      justify-content: space-between;
+      gap: 1.6rem;
+      width: 100%;
+    }
+
+    #PageBanner-{{ section.id }} .page-banner__title {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: none;
+      font-size: clamp(3.4rem, 8.8vw, 4.6rem);
+      line-height: 1.15;
     }
 
     #PageBanner-{{ section.id }} .page-banner__description {
-      max-width: 36em;
+      width: 100%;
+      max-width: none;
+      margin-top: 2rem;
+      font-size: 1.6rem;
+      line-height: 1.5;
+    }
+
+    #PageBanner-{{ section.id }} .page-banner__button {
+      align-self: stretch;
+      width: 100%;
+      margin-top: 2.4rem;
+      min-height: 5.2rem;
+      padding: 1.2rem 1.6rem;
     }
 
     #PageBanner-{{ section.id }} .page-banner__toggle {
-      right: 1.6rem;
-      bottom: 1.6rem;
-      width: 4.8rem;
-      height: 4.8rem;
+      position: static;
+      flex: 0 0 auto;
+      width: 4.4rem;
+      height: 4.4rem;
     }
 
     #PageBanner-{{ section.id }} .page-banner__toggle-icon {
-      width: 3.27rem;
-      height: 3.27rem;
+      width: 2.9rem;
+      height: 2.9rem;
     }
   }
 
@@ -289,8 +340,21 @@
 
   <div class="page-banner__content">
     <div class="page-banner__copy">
-      {%- if banner_title != blank -%}
-        <h2 class="page-banner__title">{{ banner_title | escape }}</h2>
+      {%- if banner_title != blank or banner_video != blank -%}
+        <div class="page-banner__heading">
+          {%- if banner_title != blank -%}
+            <h2 class="page-banner__title">{{ banner_title | escape }}</h2>
+          {%- endif -%}
+
+          {%- if banner_video != blank -%}
+            <button type="button" class="page-banner__toggle" data-page-banner-toggle data-state="playing" aria-label="Pause video">
+              <svg class="page-banner__toggle-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect class="page-banner__icon-pause" x="4" y="4" width="16" height="16" rx="2" fill="currentColor"></rect>
+                <path class="page-banner__icon-play" d="M6.5 4.5v15L19.5 12 6.5 4.5z" fill="currentColor"></path>
+              </svg>
+            </button>
+          {%- endif -%}
+        </div>
       {%- endif -%}
 
       {%- if banner_description != blank -%}
@@ -313,15 +377,6 @@
       {%- endif -%}
     </div>
   </div>
-
-  {%- if banner_video != blank -%}
-    <button type="button" class="page-banner__toggle" data-page-banner-toggle data-state="playing" aria-label="Pause video">
-      <svg class="page-banner__toggle-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <rect class="page-banner__icon-pause" x="4" y="4" width="16" height="16" rx="2" fill="currentColor"></rect>
-        <path class="page-banner__icon-play" d="M6.5 4.5v15L19.5 12 6.5 4.5z" fill="currentColor"></path>
-      </svg>
-    </button>
-  {%- endif -%}
 </div>
 
 <script>
