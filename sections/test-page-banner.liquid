@@ -177,7 +177,7 @@
     width: 5.6rem;
     height: 5.6rem;
     padding: 0;
-    border: 0.15rem solid rgba(244, 231, 207, 0.92);
+    border: 0.3rem solid rgba(244, 231, 207, 0.92);
     border-radius: 50%;
     background: transparent;
     color: var(--page-banner-cream);
@@ -194,8 +194,8 @@
   }
 
   #PageBanner-{{ section.id }} .page-banner__toggle-icon {
-    width: 1.8rem;
-    height: 1.8rem;
+    width: 3.74rem;
+    height: 3.74rem;
   }
 
   #PageBanner-{{ section.id }} .page-banner__toggle[data-state='playing'] .page-banner__icon-play,
@@ -222,6 +222,11 @@
       bottom: 1.6rem;
       width: 4.8rem;
       height: 4.8rem;
+    }
+
+    #PageBanner-{{ section.id }} .page-banner__toggle-icon {
+      width: 3.27rem;
+      height: 3.27rem;
     }
   }
 
@@ -312,8 +317,8 @@
   {%- if banner_video != blank -%}
     <button type="button" class="page-banner__toggle" data-page-banner-toggle data-state="playing" aria-label="Pause video">
       <svg class="page-banner__toggle-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <rect class="page-banner__icon-pause" x="7" y="7" width="10" height="10" rx="1.6" fill="currentColor"></rect>
-        <path class="page-banner__icon-play" d="M9 6.8v10.4L18 12 9 6.8z" fill="currentColor"></path>
+        <rect class="page-banner__icon-pause" x="4" y="4" width="16" height="16" rx="2" fill="currentColor"></rect>
+        <path class="page-banner__icon-play" d="M6.5 4.5v15L19.5 12 6.5 4.5z" fill="currentColor"></path>
       </svg>
     </button>
   {%- endif -%}
