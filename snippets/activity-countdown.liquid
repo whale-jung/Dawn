@@ -10,6 +10,7 @@
   @param {string} [hour_label] - Label under the hour value
   @param {string} [minute_label] - Label under the minute value
   @param {string} [second_label] - Label under the second value
+  @param {string} [heading] - Visible label above the numbers
   @param {string} [prefix] - Screen-reader text before the remaining time
   @param {string} [ended_text] - Screen-reader text after the countdown reaches zero
 
@@ -19,10 +20,11 @@
 
 {% liquid
   assign day_label = day_label | default: 'Days'
-  assign hour_label = hour_label | default: 'Hours'
-  assign minute_label = minute_label | default: 'Minutes'
-  assign second_label = second_label | default: 'Seconds'
+  assign hour_label = hour_label | default: 'Hrs'
+  assign minute_label = minute_label | default: 'Min'
+  assign second_label = second_label | default: 'Sec'
   assign prefix = prefix | default: 'Ends in'
+  assign heading = heading | default: 'Ends in'
   assign ended_text = ended_text | default: 'Offer ended'
   assign wall = ends_at | strip
 
@@ -70,9 +72,13 @@
     assign hour_remainder = day_remainder | modulo: 3600
     assign minutes = hour_remainder | divided_by: 60
     assign seconds = hour_remainder | modulo: 60
+    assign days_display = days
     assign hours_display = hours
     assign minutes_display = minutes
     assign seconds_display = seconds
+    if days < 10
+      assign days_display = days | prepend: '0'
+    endif
     if hours < 10
       assign hours_display = hours | prepend: '0'
     endif
@@ -86,7 +92,7 @@
     if remaining == 0
       assign summary = ended_text
     else
-      assign summary = prefix | append: ' ' | append: days | append: ' ' | append: day_label | append: ' ' | append: hours_display | append: ' ' | append: hour_label | append: ' ' | append: minutes_display | append: ' ' | append: minute_label | append: ' ' | append: seconds_display | append: ' ' | append: second_label
+      assign summary = prefix | append: ' ' | append: days_display | append: ' ' | append: day_label | append: ' ' | append: hours_display | append: ' ' | append: hour_label | append: ' ' | append: minutes_display | append: ' ' | append: minute_label | append: ' ' | append: seconds_display | append: ' ' | append: second_label
     endif
   endif
 %}
@@ -103,19 +109,23 @@
       data-ended="true"
     {% endif %}
   >
+    <p class="activity-countdown__heading" aria-hidden="true">{{ heading | escape }}</p>
     <div class="activity-countdown__units" aria-hidden="true">
       <div class="activity-countdown__unit" data-unit="days">
-        <span class="activity-countdown__value" data-value>{{ days }}</span>
+        <span class="activity-countdown__value" data-value>{{ days_display }}</span>
         <span class="activity-countdown__label" data-label>{{ day_label | escape }}</span>
       </div>
+      <span class="activity-countdown__sep" aria-hidden="true">:</span>
       <div class="activity-countdown__unit" data-unit="hours">
         <span class="activity-countdown__value" data-value>{{ hours_display }}</span>
         <span class="activity-countdown__label" data-label>{{ hour_label | escape }}</span>
       </div>
+      <span class="activity-countdown__sep" aria-hidden="true">:</span>
       <div class="activity-countdown__unit" data-unit="minutes">
         <span class="activity-countdown__value" data-value>{{ minutes_display }}</span>
         <span class="activity-countdown__label" data-label>{{ minute_label | escape }}</span>
       </div>
+      <span class="activity-countdown__sep" aria-hidden="true">:</span>
       <div class="activity-countdown__unit" data-unit="seconds">
         <span class="activity-countdown__value" data-value>{{ seconds_display }}</span>
         <span class="activity-countdown__label" data-label>{{ second_label | escape }}</span>
@@ -127,7 +137,10 @@
 
 {% stylesheet %}
   activity-countdown.activity-countdown {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: max-content;
     color: inherit;
   }
 
@@ -135,36 +148,59 @@
     display: none !important;
   }
 
+  .activity-countdown__heading {
+    margin: 0 0 6px;
+    margin-right: -0.18em;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.18em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
   .activity-countdown__units {
     display: flex;
-    gap: 6px;
+    align-items: flex-start;
+    gap: 4px;
   }
 
   .activity-countdown__unit {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    min-width: 42px;
-    padding: 6px 5px 5px;
-    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-    border-radius: 6px;
-    background: color-mix(in srgb, currentColor 10%, transparent);
     line-height: 1;
   }
 
   .activity-countdown__value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 30px;
+    padding: 0 6px;
+    border-radius: 8px;
+    background: #f4efe6;
+    color: #1c1915;
     font-variant-numeric: tabular-nums;
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .activity-countdown__sep {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
   }
 
   .activity-countdown__label {
     margin-top: 4px;
-    font-size: 10px;
-    letter-spacing: 0.06em;
-    opacity: 0.78;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
   }
 
   activity-countdown[data-ended] .activity-countdown__value {

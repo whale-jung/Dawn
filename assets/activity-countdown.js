@@ -41,7 +41,7 @@ if (!customElements.get('activity-countdown')) {
         const seconds = totalSeconds % 60;
         const ended = remainingMs === 0;
 
-        this.values.days.textContent = String(days);
+        this.values.days.textContent = String(days).padStart(2, '0');
         this.values.hours.textContent = String(hours).padStart(2, '0');
         this.values.minutes.textContent = String(minutes).padStart(2, '0');
         this.values.seconds.textContent = String(seconds).padStart(2, '0');
