@@ -103,7 +103,12 @@
             "detail_line_2": "OFF",
             "condition": "For up to 60% off your total",
             "background_color": "#8a2334",
-            "text_color": "#fde9d9"
+            "number_color": "#FDF2DE",
+            "name_color": "#FDF2DE",
+            "lead_color": "#FDF2DE",
+            "detail_color": "#FDF2DE",
+            "detail_secondary_color": "#FDF2DE",
+            "condition_color": "#FDF2DE"
           }
         },
         "gift_NyEAQg": {
@@ -117,7 +122,12 @@
             "image": "shopify://shop_images/home-candle-250-model-dec08.png",
             "condition": "On orders of $199 or more",
             "background_color": "#fee9c2",
-            "text_color": "#343230"
+            "number_color": "#b8956a",
+            "name_color": "#343230",
+            "lead_color": "#343230",
+            "detail_color": "#343230",
+            "detail_secondary_color": "#6f6458",
+            "condition_color": "#8a7b68"
           }
         },
         "gift_RGdw4f": {
@@ -131,7 +141,12 @@
             "image": "shopify://shop_images/test-cushion-dec08.png",
             "condition": "On orders of $300 or more",
             "background_color": "#fef2dc",
-            "text_color": "#343230"
+            "number_color": "#b8956a",
+            "name_color": "#343230",
+            "lead_color": "#343230",
+            "detail_color": "#343230",
+            "detail_secondary_color": "#6f6458",
+            "condition_color": "#8a7b68"
           }
         }
       },
