@@ -1,0 +1,151 @@
+/* Sticky lives on the section wrapper. An inner element only sticks inside the bar's own height. */
+.anchor-nav-section {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.anchor-nav-marker {
+  display: block;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+html:has(.anchor-nav-section) {
+  scroll-padding-top: var(--anchor-nav-height, 7rem);
+  scroll-behavior: smooth;
+}
+
+.anchor-nav {
+  display: block;
+  background-color: rgb(var(--color-background));
+  border-bottom: 0.1rem solid rgba(var(--color-foreground), 0.08);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.anchor-nav-section.is-stuck .anchor-nav {
+  background-color: rgba(var(--color-background), 0.45);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-bottom-color: rgba(255, 255, 255, 0.28);
+  box-shadow: rgba(0, 0, 0, 0.04) 0 0.8rem 3rem 0, rgba(255, 255, 255, 0.2) 0 0.1rem 0 0 inset;
+}
+
+.anchor-nav__list {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  flex-wrap: nowrap;
+  gap: 2rem;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 1.2rem 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.anchor-nav__list::-webkit-scrollbar {
+  display: none;
+}
+
+.anchor-nav__link {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  padding: 1rem 1.6rem;
+  border-radius: 0.5rem;
+  background-color: transparent;
+  color: rgb(var(--color-foreground));
+  font-family: var(--font-body-family);
+  font-style: var(--font-body-style);
+  font-weight: 600;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.3s ease, background-image 0.3s ease, color 0.3s ease;
+}
+
+a.anchor-nav__link:hover,
+a.anchor-nav__link:visited {
+  color: rgb(var(--color-foreground));
+  text-decoration: none;
+}
+
+.anchor-nav__link.is-active,
+a.anchor-nav__link.is-active:hover,
+a.anchor-nav__link.is-active:visited {
+  color: #1a1a1a;
+  background-color: var(--anchor-nav-highlight, #e3c18f);
+  background-image: radial-gradient(
+    circle at 50% 40%,
+    color-mix(in srgb, var(--anchor-nav-highlight, #e3c18f) 68%, white),
+    var(--anchor-nav-highlight, #e3c18f)
+  );
+}
+
+span.anchor-nav__link {
+  opacity: 0.45;
+}
+
+.anchor-nav__empty {
+  margin: 0;
+  padding: 1.6rem 1.5rem;
+  text-align: center;
+  font-size: 1.4rem;
+}
+
+@media screen and (min-width: 1024px) {
+  .anchor-nav__list {
+    gap: 2rem;
+    padding-top: 1.6rem;
+    padding-bottom: 1.6rem;
+  }
+
+  .anchor-nav__link {
+    padding: 1rem 3rem;
+    font-size: 2rem;
+  }
+}
+
+@media screen and (max-width: 1023px) {
+  .anchor-nav__list {
+    justify-content: flex-start;
+    gap: 0.8rem;
+  }
+
+  .anchor-nav__link {
+    border-radius: 0.2rem;
+    background-color: #eeeeee;
+    background-image: none;
+  }
+
+  .anchor-nav__link.is-active,
+  a.anchor-nav__link.is-active:hover,
+  a.anchor-nav__link.is-active:visited {
+    background-color: var(--anchor-nav-highlight, #e3c18f);
+    background-image: radial-gradient(
+      circle at 50% 40%,
+      color-mix(in srgb, var(--anchor-nav-highlight, #e3c18f) 68%, white),
+      var(--anchor-nav-highlight, #e3c18f)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.anchor-nav-section) {
+    scroll-behavior: auto;
+  }
+
+  .anchor-nav,
+  .anchor-nav__link {
+    transition: none;
+  }
+}

@@ -1,0 +1,315 @@
+{{ 'section-anchor-nav.css' | asset_url | stylesheet_tag }}
+
+{%- if section.settings.highlight_color != blank -%}
+  {%- style -%}
+    #shopify-section-{{ section.id }} {
+      --anchor-nav-highlight: {{ section.settings.highlight_color }};
+    }
+  {%- endstyle -%}
+{%- endif -%}
+
+<anchor-nav class="anchor-nav color-{{ section.settings.color_scheme }}">
+  <nav class="anchor-nav__nav" aria-label="{{ section.settings.nav_label | escape }}">
+    {%- if section.blocks.size > 0 -%}
+      <div class="anchor-nav__list">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign anchor_id = block.settings.target_id | strip
+            if anchor_id contains '#'
+              assign anchor_id = anchor_id | split: '#' | last | strip
+            endif
+            assign anchor_label = block.settings.label | default: anchor_id
+          -%}
+          {%- if anchor_id != blank -%}
+            <a
+              class="anchor-nav__link"
+              href="#{{ anchor_id | escape }}"
+              data-target-id="{{ anchor_id | escape }}"
+              {{ block.shopify_attributes }}
+            >
+              {{ anchor_label | escape }}
+            </a>
+          {%- else -%}
+            <span class="anchor-nav__link" {{ block.shopify_attributes }}>
+              {{ anchor_label | default: 'Anchor' | escape }}
+            </span>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- elsif request.design_mode -%}
+      <p class="anchor-nav__empty">Add an anchor for each place this menu should jump to.</p>
+    {%- endif -%}
+  </nav>
+</anchor-nav>
+
+{% javascript %}
+  if (!customElements.get('anchor-nav')) {
+    class AnchorNav extends HTMLElement {
+      connectedCallback() {
+        if (this.ready) return;
+        this.sectionEl = this.closest('.shopify-section');
+        this.list = this.querySelector('.anchor-nav__list');
+        this.links = [...this.querySelectorAll('a[data-target-id]')];
+        if (!this.sectionEl || !this.list) return;
+
+        this.ready = true;
+        this.locked = false;
+        this.activeLink = null;
+        this.frame = 0;
+        this.motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        this.marker = document.createElement('div');
+        this.marker.className = 'anchor-nav-marker';
+        this.marker.setAttribute('aria-hidden', 'true');
+        this.sectionEl.before(this.marker);
+
+        this.onScroll = this.onScroll.bind(this);
+        this.onScrollEnd = this.onScrollEnd.bind(this);
+        this.onClick = this.onClick.bind(this);
+        this.onResize = this.onResize.bind(this);
+
+        this.syncOffset();
+        this.updateStuck();
+        this.updateActive();
+
+        this.list.addEventListener('click', this.onClick);
+        window.addEventListener('scroll', this.onScroll, { passive: true });
+        window.addEventListener('scrollend', this.onScrollEnd);
+        window.addEventListener('resize', this.onResize);
+
+        this.resizeObserver = new ResizeObserver(this.onResize);
+        this.resizeObserver.observe(this);
+
+        document.fonts?.ready?.then(() => {
+          if (!this.isConnected) return;
+          this.syncOffset();
+        });
+      }
+
+      disconnectedCallback() {
+        if (!this.ready) return;
+        this.ready = false;
+        this.marker?.remove();
+        this.list?.removeEventListener('click', this.onClick);
+        window.removeEventListener('scroll', this.onScroll);
+        window.removeEventListener('scrollend', this.onScrollEnd);
+        window.removeEventListener('resize', this.onResize);
+        this.resizeObserver?.disconnect();
+        clearTimeout(this.lockTimer);
+        if (this.frame) cancelAnimationFrame(this.frame);
+        if (!document.querySelector('anchor-nav')) {
+          document.documentElement.style.removeProperty('--anchor-nav-height');
+        }
+      }
+
+      syncOffset() {
+        document.documentElement.style.setProperty('--anchor-nav-height', `${Math.ceil(this.offsetHeight)}px`);
+      }
+
+      onResize() {
+        this.syncOffset();
+        this.updateStuck();
+        if (this.activeLink?.isConnected) this.scrollLinkIntoView(this.activeLink, false);
+      }
+
+      onScroll() {
+        if (this.frame) return;
+        this.frame = requestAnimationFrame(() => {
+          this.frame = 0;
+          this.updateStuck();
+          if (this.locked) {
+            this.armUnlock();
+            return;
+          }
+          this.updateActive();
+        });
+      }
+
+      onScrollEnd() {
+        this.locked = false;
+        clearTimeout(this.lockTimer);
+        this.updateActive();
+      }
+
+      onClick(event) {
+        const link = event.target.closest('a[data-target-id]');
+        if (!link || !this.list.contains(link)) return;
+        if (!document.getElementById(link.dataset.targetId)) {
+          event.preventDefault();
+          return;
+        }
+        this.locked = true;
+        this.scrollLinkIntoView(link, true);
+        this.setActive(link);
+        this.armUnlock();
+      }
+
+      armUnlock() {
+        clearTimeout(this.lockTimer);
+        this.lockTimer = setTimeout(() => {
+          this.locked = false;
+          this.updateActive();
+        }, 160);
+      }
+
+      updateStuck() {
+        const stuck = this.marker.getBoundingClientRect().top < 0;
+        this.sectionEl.classList.toggle('is-stuck', stuck);
+      }
+
+      updateActive() {
+        const next = this.findCurrentLink();
+        if (next === this.activeLink) return;
+        if (!next) {
+          this.clearActive();
+          return;
+        }
+        this.scrollLinkIntoView(next, true);
+        this.setActive(next);
+      }
+
+      findCurrentLink() {
+        const line = window.scrollY + this.offsetHeight + 24;
+        let current = null;
+        let currentTop = -Infinity;
+
+        this.links.forEach((link) => {
+          const target = document.getElementById(link.dataset.targetId);
+          if (!target) return;
+          const top = target.getBoundingClientRect().top + window.scrollY;
+          if (top <= line && top > currentTop) {
+            currentTop = top;
+            current = link;
+          }
+        });
+
+        const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+        if (!nearBottom) return current;
+
+        let lowest = null;
+        let lowestTop = -Infinity;
+        this.links.forEach((link) => {
+          const target = document.getElementById(link.dataset.targetId);
+          if (!target) return;
+          const top = target.getBoundingClientRect().top + window.scrollY;
+          if (top > lowestTop) {
+            lowestTop = top;
+            lowest = link;
+          }
+        });
+
+        if (lowest && lowestTop < window.scrollY + window.innerHeight) return lowest;
+        return current;
+      }
+
+      scrollLinkIntoView(link, animate) {
+        if (this.list.scrollWidth <= this.list.clientWidth + 1) return;
+        const left = link.offsetLeft - (this.list.clientWidth - link.offsetWidth) / 2;
+        this.list.scrollTo({
+          left,
+          behavior: animate && !this.motion.matches ? 'smooth' : 'auto',
+        });
+      }
+
+      setActive(link) {
+        if (this.activeLink && this.activeLink !== link) {
+          this.activeLink.classList.remove('is-active');
+          this.activeLink.removeAttribute('aria-current');
+        }
+        link.classList.add('is-active');
+        link.setAttribute('aria-current', 'true');
+        this.activeLink = link;
+      }
+
+      clearActive() {
+        if (!this.activeLink) return;
+        this.activeLink.classList.remove('is-active');
+        this.activeLink.removeAttribute('aria-current');
+        this.activeLink = null;
+      }
+    }
+
+    customElements.define('anchor-nav', AnchorNav);
+  }
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "test-Anchor navigation",
+  "tag": "div",
+  "class": "anchor-nav-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "nav_label",
+      "label": "Accessibility label",
+      "default": "Page sections"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight",
+      "default": "#E3C18F",
+      "info": "Background of the current anchor. A light color keeps the label readable."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "anchor",
+      "name": "Anchor",
+      "limit": 12,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Anchor"
+        },
+        {
+          "type": "text",
+          "id": "target_id",
+          "label": "Target ID",
+          "info": "ID of the element to scroll to, with or without #. Example: gift-ideas, or a section wrapper id such as shopify-section-template--123__main."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "test-Anchor navigation",
+      "blocks": [
+        {
+          "type": "anchor",
+          "settings": {
+            "label": "Offers",
+            "target_id": "offers"
+          }
+        },
+        {
+          "type": "anchor",
+          "settings": {
+            "label": "Best sellers",
+            "target_id": "best-sellers"
+          }
+        },
+        {
+          "type": "anchor",
+          "settings": {
+            "label": "FAQ",
+            "target_id": "faq"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
