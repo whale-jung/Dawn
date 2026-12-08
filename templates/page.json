@@ -90,33 +90,65 @@
         ]
       }
     },
-    "featured_collection_xn6PBF": {
-      "type": "featured-collection",
-      "name": "t:sections.featured-collection.presets.name",
+    "test_campaign_gifts_GkbPRJ": {
+      "type": "test-campaign-gifts",
+      "blocks": {
+        "gift_grybTm": {
+          "type": "gift",
+          "settings": {
+            "name": "Extra sitewide discount",
+            "display_type": "text",
+            "lead_text": "15",
+            "detail_line_1": "%",
+            "detail_line_2": "OFF",
+            "condition": "For up to 60% off your total",
+            "background_color": "#8a2334",
+            "text_color": "#fde9d9"
+          }
+        },
+        "gift_NyEAQg": {
+          "type": "gift",
+          "settings": {
+            "name": "Free sleep mask: EyeSnooze Lite",
+            "display_type": "image",
+            "lead_text": "15%",
+            "detail_line_1": "OFF",
+            "detail_line_2": "",
+            "image": "shopify://shop_images/home-candle-250-model-dec08.png",
+            "condition": "On orders of $199 or more",
+            "background_color": "#fee9c2",
+            "text_color": "#343230"
+          }
+        },
+        "gift_RGdw4f": {
+          "type": "gift",
+          "settings": {
+            "name": "Free water bottle & EyeSnooze Lite",
+            "display_type": "image",
+            "lead_text": "15%",
+            "detail_line_1": "OFF",
+            "detail_line_2": "",
+            "image": "shopify://shop_images/test-cushion-dec08.png",
+            "condition": "On orders of $300 or more",
+            "background_color": "#fef2dc",
+            "text_color": "#343230"
+          }
+        }
+      },
+      "block_order": [
+        "gift_grybTm",
+        "gift_NyEAQg",
+        "gift_RGdw4f"
+      ],
+      "name": "test-Campaign gifts",
       "settings": {
-        "collection": "",
-        "products_to_show": 4,
-        "title": "Featured collection",
-        "heading_size": "h1",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "columns_desktop": 4,
-        "enable_desktop_slider": false,
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "color_scheme": "",
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": false,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
-        "columns_mobile": "2",
-        "swipe_on_mobile": false,
-        "padding_top": 36,
-        "padding_bottom": 36
+        "title": "For the giver, who deserves a little something too.",
+        "anchor": "offers",
+        "number_prefix": "GIFT NO.",
+        "background_color": "#fcf6ea",
+        "heading_color": "#343230",
+        "padding_top": 48,
+        "padding_bottom": 56
       }
     },
     "featured_collection_K4ARA6": {
@@ -154,7 +186,7 @@
     "test_page_banner_9VL6tT",
     "test_service_info_marquee_Yg6BXh",
     "test_anchor_nav_ttwnBJ",
-    "featured_collection_xn6PBF",
+    "test_campaign_gifts_GkbPRJ",
     "featured_collection_K4ARA6"
   ]
 }
