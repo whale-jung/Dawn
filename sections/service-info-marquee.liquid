@@ -1,0 +1,339 @@
+{{ 'section-service-info-marquee.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign has_items = false
+  for block in section.blocks
+    if block.settings.text != blank
+      assign has_items = true
+      break
+    endif
+  endfor
+-%}
+
+{%- style -%}
+  {{ section.settings.font | font_face: font_display: 'swap' }}
+
+  #ServiceInfo-{{ section.id }} {
+    --service-info-duration: {{ section.settings.scroll_duration }}s;
+    --service-info-gap: {{ section.settings.item_gap }}px;
+    --service-info-icon-size: {{ section.settings.icon_size }}px;
+    --service-info-font-family: {{ section.settings.font.family }}, {{ section.settings.font.fallback_families }};
+    --service-info-font-style: {{ section.settings.font.style }};
+    --service-info-font-weight: {{ section.settings.font.weight }};
+    --service-info-font-size: {{ section.settings.font_size }}px;
+    --service-info-text-color: {{ section.settings.text_color }};
+    --service-info-icon-color: {{ section.settings.icon_color }};
+    --service-info-background: {{ section.settings.background_color }};
+  }
+
+  #ServiceInfo-{{ section.id }} .service-info-marquee__viewport,
+  #ServiceInfo-{{ section.id }} .service-info-marquee__empty {
+    padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #ServiceInfo-{{ section.id }} .service-info-marquee__viewport,
+    #ServiceInfo-{{ section.id }} .service-info-marquee__empty {
+      padding-top: {{ section.settings.padding_top }}px;
+      padding-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div
+  id="ServiceInfo-{{ section.id }}"
+  class="service-info-marquee"
+>
+  {%- if has_items -%}
+    <div class="service-info-marquee__viewport" data-marquee role="region" aria-label="Service information">
+      <div class="service-info-marquee__track" data-track>
+        {%- for copy_index in (1..2) -%}
+          <ul
+            class="service-info-marquee__set"
+            {% if copy_index == 1 %}
+              data-set
+            {% else %}
+              data-clone
+              aria-hidden="true"
+            {% endif %}
+          >
+            {%- for block in section.blocks -%}
+              {%- if block.settings.text != blank -%}
+                <li
+                  class="service-info-marquee__item"
+                  {% if copy_index == 1 %}
+                    {{ block.shopify_attributes }}
+                  {% endif %}
+                >
+                  <span class="service-info-marquee__icon" aria-hidden="true">
+                    {%- render 'icon-accordion', icon: block.settings.icon -%}
+                  </span>
+                  <span class="service-info-marquee__text">{{ block.settings.text | escape }}</span>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- elsif request.design_mode -%}
+    <p class="service-info-marquee__empty">Add a service item to show it in the scrolling bar.</p>
+  {%- endif -%}
+</div>
+
+{%- if has_items -%}
+  <script>
+    (function () {
+      var root = document.getElementById('ServiceInfo-{{ section.id }}');
+      if (!root || root.dataset.marqueeReady === 'true') return;
+      root.dataset.marqueeReady = 'true';
+
+      var viewport = root.querySelector('[data-marquee]');
+      var track = root.querySelector('[data-track]');
+      var set = root.querySelector('[data-set]');
+      if (!viewport || !track || !set) return;
+
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var frame = 0;
+
+      function layout() {
+        if (reduced.matches) {
+          track.classList.remove('is-measured');
+          track.style.removeProperty('--shift');
+          return;
+        }
+
+        var width = set.offsetWidth;
+        if (!width) return;
+
+        var copies = Math.max(2, Math.ceil(viewport.offsetWidth / width) + 1);
+        var shift = width + 'px';
+        var existing = track.querySelectorAll('[data-clone]').length + 1;
+        if (existing === copies && track.style.getPropertyValue('--shift') === shift) return;
+
+        track.querySelectorAll('[data-clone]').forEach(function (node) {
+          node.remove();
+        });
+
+        for (var i = 1; i < copies; i++) {
+          var clone = set.cloneNode(true);
+          clone.setAttribute('data-clone', '');
+          clone.setAttribute('aria-hidden', 'true');
+          clone.removeAttribute('data-set');
+          clone.querySelectorAll('[data-shopify-editor-block]').forEach(function (node) {
+            node.removeAttribute('data-shopify-editor-block');
+          });
+          track.appendChild(clone);
+        }
+
+        track.style.setProperty('--shift', shift);
+        track.classList.add('is-measured');
+      }
+
+      function schedule() {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(layout);
+      }
+
+      layout();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(schedule);
+      }
+
+      if ('ResizeObserver' in window) {
+        var observer = new ResizeObserver(schedule);
+        observer.observe(viewport);
+        document.addEventListener('shopify:section:unload', function (event) {
+          if (event.detail && event.detail.sectionId === '{{ section.id }}') {
+            observer.disconnect();
+          }
+        });
+      } else {
+        window.addEventListener('resize', schedule);
+      }
+
+      if (reduced.addEventListener) {
+        reduced.addEventListener('change', schedule);
+      }
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Service info",
+  "tag": "section",
+  "class": "section-service-info-marquee",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "font",
+      "label": "Font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#121212"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#121212"
+    },
+    {
+      "type": "color_background",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "scroll_duration",
+      "min": 10,
+      "max": 80,
+      "step": 2,
+      "unit": "s",
+      "label": "Scroll duration",
+      "info": "Time for one set of items to scroll past. A higher number scrolls more slowly.",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "item_gap",
+      "min": 16,
+      "max": 96,
+      "step": 4,
+      "unit": "px",
+      "label": "Item gap",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 14
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Service item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Label",
+          "default": "Service information"
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "check_mark",
+          "options": [
+            { "value": "return", "label": "Return" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "lock", "label": "Lock" },
+            { "value": "padlock", "label": "Padlock" },
+            { "value": "box", "label": "Box" },
+            { "value": "check_mark", "label": "Check mark" },
+            { "value": "success", "label": "Success" },
+            { "value": "stopwatch", "label": "Stopwatch" },
+            { "value": "price_tag", "label": "Price tag" },
+            { "value": "discount", "label": "Discount" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "star", "label": "Star" },
+            { "value": "info", "label": "Info" },
+            { "value": "chat_bubble", "label": "Chat bubble" },
+            { "value": "map_pin", "label": "Map pin" },
+            { "value": "clipboard", "label": "Clipboard" },
+            { "value": "lightning_bolt", "label": "Lightning bolt" },
+            { "value": "question_mark", "label": "Question mark" },
+            { "value": "inventory_status", "label": "Inventory" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Service info",
+      "blocks": [
+        {
+          "type": "item",
+          "settings": {
+            "text": "30-day returns",
+            "icon": "return"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "text": "Free shipping",
+            "icon": "truck"
+          }
+        },
+        {
+          "type": "item",
+          "settings": {
+            "text": "1-year warranty",
+            "icon": "lock"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
