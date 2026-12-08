@@ -44,7 +44,7 @@
     {%- endif -%}
 
     {%- if section.blocks.size > 0 -%}
-      <div class="campaign-gifts__scroller" tabindex="0" aria-label="Gift offers">
+      <div class="campaign-gifts__scroller">
         <div class="campaign-gifts__rail">
           <span class="campaign-gifts__line" aria-hidden="true"></span>
           <ul class="campaign-gifts__list" role="list">
@@ -65,7 +65,7 @@
                   <span class="campaign-gifts__string" aria-hidden="true"></span>
                   <article
                     class="campaign-gifts__tag"
-                    style="--tag-bg: {{ block.settings.background_color }}; --tag-text: {{ block.settings.text_color }};"
+                    style="--tag-bg: {{ block.settings.background_color }}; --tag-number: {{ block.settings.number_color }}; --tag-name: {{ block.settings.name_color }}; --tag-lead: {{ block.settings.lead_color }}; --tag-detail: {{ block.settings.detail_color }}; --tag-detail-sub: {{ block.settings.detail_secondary_color }}; --tag-condition: {{ block.settings.condition_color }};"
                   >
                     <span class="campaign-gifts__hole" aria-hidden="true"></span>
                     <p class="campaign-gifts__index">
@@ -88,7 +88,7 @@
                             | image_tag:
                               class: 'campaign-gifts__image',
                               widths: '180, 280, 420, 640',
-                              sizes: '220px',
+                              sizes: '(min-width: 990px) 30vw, 45vw',
                               alt: image_alt,
                               loading: 'lazy'
                           }}
@@ -274,9 +274,42 @@
         },
         {
           "type": "color",
-          "id": "text_color",
-          "label": "Text",
+          "id": "number_color",
+          "label": "Gift number",
+          "default": "#b8956a"
+        },
+        {
+          "type": "color",
+          "id": "name_color",
+          "label": "Gift name",
           "default": "#343230"
+        },
+        {
+          "type": "color",
+          "id": "lead_color",
+          "label": "Left text",
+          "default": "#343230",
+          "visible_if": "{{ block.settings.display_type == 'text' }}"
+        },
+        {
+          "type": "color",
+          "id": "detail_color",
+          "label": "Right line 1",
+          "default": "#343230",
+          "visible_if": "{{ block.settings.display_type == 'text' }}"
+        },
+        {
+          "type": "color",
+          "id": "detail_secondary_color",
+          "label": "Right line 2",
+          "default": "#6f6458",
+          "visible_if": "{{ block.settings.display_type == 'text' }}"
+        },
+        {
+          "type": "color",
+          "id": "condition_color",
+          "label": "Condition",
+          "default": "#8a7b68"
         }
       ]
     }
@@ -295,7 +328,12 @@
             "detail_line_2": "Sitewide",
             "condition": "For up to 60% off your total",
             "background_color": "#8a2334",
-            "text_color": "#fde9d9"
+            "number_color": "#f0c4c0",
+            "name_color": "#fde9d9",
+            "lead_color": "#fbe7d7",
+            "detail_color": "#fbe7d7",
+            "detail_secondary_color": "#f6d5c8",
+            "condition_color": "#f3cfc8"
           }
         },
         {
@@ -305,7 +343,9 @@
             "display_type": "image",
             "condition": "On orders of $199 or more",
             "background_color": "#fee9c2",
-            "text_color": "#343230"
+            "number_color": "#b8956a",
+            "name_color": "#3a3228",
+            "condition_color": "#8a7b68"
           }
         },
         {
@@ -315,7 +355,9 @@
             "display_type": "image",
             "condition": "On orders of $300 or more",
             "background_color": "#fef2dc",
-            "text_color": "#343230"
+            "number_color": "#b8956a",
+            "name_color": "#3a3228",
+            "condition_color": "#8a7b68"
           }
         }
       ]
