@@ -10,34 +10,34 @@
 
 <anchor-nav class="anchor-nav color-{{ section.settings.color_scheme }}">
   <nav class="anchor-nav__nav" aria-label="{{ section.settings.nav_label | escape }}">
-    {%- if section.blocks.size > 0 -%}
+    {%- if section.settings.anchors != blank -%}
       <div class="anchor-nav__list">
-        {%- for block in section.blocks -%}
+        {%- for anchor in section.settings.anchors -%}
           {%- liquid
-            assign anchor_id = block.settings.target_id | strip
+            assign anchor_id = anchor.anchor_id.value | strip
             if anchor_id contains '#'
               assign anchor_id = anchor_id | split: '#' | last | strip
             endif
-            assign anchor_label = block.settings.label | default: anchor_id
+            assign anchor_label = anchor.label.value | strip
+            if anchor_label == blank
+              assign anchor_label = anchor_id
+            endif
           -%}
           {%- if anchor_id != blank -%}
             <a
               class="anchor-nav__link"
               href="#{{ anchor_id | escape }}"
               data-target-id="{{ anchor_id | escape }}"
-              {{ block.shopify_attributes }}
             >
               {{ anchor_label | escape }}
             </a>
-          {%- else -%}
-            <span class="anchor-nav__link" {{ block.shopify_attributes }}>
-              {{ anchor_label | default: 'Anchor' | escape }}
-            </span>
+          {%- elsif anchor_label != blank -%}
+            <span class="anchor-nav__link">{{ anchor_label | escape }}</span>
           {%- endif -%}
         {%- endfor -%}
       </div>
     {%- elsif request.design_mode -%}
-      <p class="anchor-nav__empty">Add an anchor for each place this menu should jump to.</p>
+      <p class="anchor-nav__empty">Select anchor entries. Each entry needs a label and an anchor id.</p>
     {%- endif -%}
   </nav>
 </anchor-nav>
@@ -267,55 +267,19 @@
       "label": "Highlight",
       "default": "#E3C18F",
       "info": "Background of the current anchor. A light color keeps the label readable."
-    }
-  ],
-  "blocks": [
+    },
     {
-      "type": "anchor",
-      "name": "Anchor",
+      "type": "metaobject_list",
+      "id": "anchors",
+      "label": "Anchors",
+      "metaobject_type": "holiday_page_anchor_list",
       "limit": 12,
-      "settings": [
-        {
-          "type": "text",
-          "id": "label",
-          "label": "Label",
-          "default": "Anchor"
-        },
-        {
-          "type": "text",
-          "id": "target_id",
-          "label": "Target ID",
-          "info": "ID of the element to scroll to, with or without #. Example: gift-ideas, or a section wrapper id such as shopify-section-template--123__main."
-        }
-      ]
+      "info": "Menu order follows this list. Each entry uses its label and anchor_id fields. anchor_id is the element id to scroll to, with or without #."
     }
   ],
   "presets": [
     {
-      "name": "test-Anchor navigation",
-      "blocks": [
-        {
-          "type": "anchor",
-          "settings": {
-            "label": "Offers",
-            "target_id": "offers"
-          }
-        },
-        {
-          "type": "anchor",
-          "settings": {
-            "label": "Best sellers",
-            "target_id": "best-sellers"
-          }
-        },
-        {
-          "type": "anchor",
-          "settings": {
-            "label": "FAQ",
-            "target_id": "faq"
-          }
-        }
-      ]
+      "name": "test-Anchor navigation"
     }
   ]
 }

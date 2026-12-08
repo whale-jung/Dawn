@@ -75,39 +75,12 @@
     },
     "test_anchor_nav_ttwnBJ": {
       "type": "test-anchor-nav",
-      "blocks": {
-        "anchor_rkBxng": {
-          "type": "anchor",
-          "settings": {
-            "label": "Offers",
-            "target_id": "offers"
-          }
-        },
-        "anchor_cqFG4n": {
-          "type": "anchor",
-          "settings": {
-            "label": "Best sellers",
-            "target_id": "best-sellers"
-          }
-        },
-        "anchor_V66k7z": {
-          "type": "anchor",
-          "settings": {
-            "label": "FAQ",
-            "target_id": "faq"
-          }
-        }
-      },
-      "block_order": [
-        "anchor_rkBxng",
-        "anchor_cqFG4n",
-        "anchor_V66k7z"
-      ],
       "name": "test-Anchor navigation",
       "settings": {
         "nav_label": "Page sections",
         "color_scheme": "",
-        "highlight_color": "#E3C18F"
+        "highlight_color": "#E3C18F",
+        "anchors": []
       }
     },
     "featured_collection_xn6PBF": {
