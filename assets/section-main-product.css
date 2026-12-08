@@ -1390,6 +1390,16 @@ a.product__text {
   }
 }
 
+@media screen and (max-width: 1023px) {
+  .product-media-container.constrain-height.media-fit-contain {
+    width: 100%;
+  }
+
+  .product-media-container.constrain-height .media {
+    padding-top: var(--ratio-percent);
+  }
+}
+
 .product-media-container .product__modal-opener {
   display: block;
   position: relative;
