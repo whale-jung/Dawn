@@ -135,8 +135,9 @@ span.anchor-nav__link {
 
   .anchor-nav__link {
     border-radius: 0.2rem;
-    background-color: #eeeeee;
+    background-color: #EEE8DC;
     background-image: none;
+    border-radius: 0.25rem;
   }
 
   .anchor-nav__link.is-active,

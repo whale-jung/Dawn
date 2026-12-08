@@ -1,0 +1,325 @@
+{{ 'section-campaign-gifts.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign anchor_entry = section.settings.anchor
+  assign anchor_id = ''
+  if anchor_entry != blank
+    assign anchor_id = anchor_entry.anchor_id.value | strip
+    if anchor_id contains '#'
+      assign anchor_id = anchor_id | split: '#' | last | strip
+    endif
+  endif
+
+  assign number_prefix = section.settings.number_prefix | strip
+  assign sway_durations = '3.6,4.8,3.1,5.4,4.2,2.9' | split: ','
+  assign sway_delays = '0,-1.4,-0.7,-2.2,-0.4,-1.8' | split: ','
+  assign sway_angles = '1.6,2.2,1.4,1.9,2.4,1.5' | split: ','
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} .campaign-gifts {
+    --campaign-bg: {{ section.settings.background_color }};
+    --campaign-heading: {{ section.settings.heading_color }};
+    --campaign-pad-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    --campaign-pad-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} .campaign-gifts {
+      --campaign-pad-top: {{ section.settings.padding_top }}px;
+      --campaign-pad-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+<div
+  class="campaign-gifts"
+  {% if anchor_id != blank %}
+    id="{{ anchor_id | escape }}"
+  {% endif %}
+>
+  <div class="page-width">
+    {%- if section.settings.title != blank -%}
+      <h2 class="campaign-gifts__title">{{ section.settings.title | escape }}</h2>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="campaign-gifts__scroller" tabindex="0" aria-label="Gift offers">
+        <div class="campaign-gifts__rail">
+          <span class="campaign-gifts__line" aria-hidden="true"></span>
+          <ul class="campaign-gifts__list" role="list">
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign sway_index = forloop.index0 | modulo: 6
+                assign gift_name = block.settings.name | strip
+                assign image_alt = gift_name
+                if image_alt == blank and block.settings.image != blank
+                  assign image_alt = block.settings.image.alt
+                endif
+              -%}
+              <li class="campaign-gifts__item" {{ block.shopify_attributes }}>
+                <div
+                  class="campaign-gifts__hanger"
+                  style="--sway-duration: {{ sway_durations[sway_index] }}s; --sway-delay: {{ sway_delays[sway_index] }}s; --sway-angle: {{ sway_angles[sway_index] }}deg;"
+                >
+                  <span class="campaign-gifts__string" aria-hidden="true"></span>
+                  <article
+                    class="campaign-gifts__tag"
+                    style="--tag-bg: {{ block.settings.background_color }}; --tag-text: {{ block.settings.text_color }};"
+                  >
+                    <span class="campaign-gifts__hole" aria-hidden="true"></span>
+                    <p class="campaign-gifts__index">
+                      {%- if number_prefix != blank -%}
+                        {{ number_prefix | escape }}
+                        {{ forloop.index }}
+                      {%- else -%}
+                        {{ forloop.index }}
+                      {%- endif -%}
+                    </p>
+                    {%- if gift_name != blank -%}
+                      <h3 class="campaign-gifts__name">{{ gift_name | escape }}</h3>
+                    {%- endif -%}
+                    <div class="campaign-gifts__offer{% if block.settings.display_type == 'text' %} campaign-gifts__offer--text{% endif %}">
+                      {%- if block.settings.display_type == 'image' -%}
+                        {%- if block.settings.image != blank -%}
+                          {{
+                            block.settings.image
+                            | image_url: width: 640
+                            | image_tag:
+                              class: 'campaign-gifts__image',
+                              widths: '180, 280, 420, 640',
+                              sizes: '220px',
+                              alt: image_alt,
+                              loading: 'lazy'
+                          }}
+                        {%- elsif request.design_mode -%}
+                          <p class="campaign-gifts__image-empty">Add an image</p>
+                        {%- endif -%}
+                      {%- else -%}
+                        {%- if block.settings.lead_text != blank -%}
+                          <p class="campaign-gifts__lead">{{ block.settings.lead_text | escape }}</p>
+                        {%- endif -%}
+                        {%- if block.settings.detail_line_1 != blank or block.settings.detail_line_2 != blank -%}
+                          <div class="campaign-gifts__details">
+                            {%- if block.settings.detail_line_1 != blank -%}
+                              <p class="campaign-gifts__detail">{{ block.settings.detail_line_1 | escape }}</p>
+                            {%- endif -%}
+                            {%- if block.settings.detail_line_2 != blank -%}
+                              <p class="campaign-gifts__detail campaign-gifts__detail--sub">
+                                {{ block.settings.detail_line_2 | escape }}
+                              </p>
+                            {%- endif -%}
+                          </div>
+                        {%- endif -%}
+                      {%- endif -%}
+                    </div>
+                    {%- if block.settings.condition != blank -%}
+                      <p class="campaign-gifts__condition">{{ block.settings.condition | escape }}</p>
+                    {%- endif -%}
+                  </article>
+                </div>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      </div>
+    {%- elsif request.design_mode -%}
+      <p class="campaign-gifts__empty">Add a gift card to show it on the line.</p>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "test-Campaign gifts",
+  "tag": "section",
+  "class": "campaign-gifts-section",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "For the giver, who deserves a little something too."
+    },
+    {
+      "type": "metaobject",
+      "id": "anchor",
+      "label": "Anchor",
+      "metaobject_type": "holiday_page_anchor_list",
+      "info": "Pick one holiday anchor. This section uses that entry's anchor id, so the anchor navigation can scroll here."
+    },
+    {
+      "type": "text",
+      "id": "number_prefix",
+      "label": "Gift number prefix",
+      "default": "GIFT NO.",
+      "info": "Cards are numbered from the block order. The prefix is shown before 1, 2, 3."
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#fcf6ea"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#343230"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "gift",
+      "name": "Gift",
+      "limit": 6,
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "Gift name",
+          "default": "Gift name"
+        },
+        {
+          "type": "select",
+          "id": "display_type",
+          "label": "Gift info",
+          "default": "text",
+          "options": [
+            {
+              "value": "text",
+              "label": "Text"
+            },
+            {
+              "value": "image",
+              "label": "Image"
+            }
+          ],
+          "info": "Text is a large left column plus two lines on the right. Image shows one picture."
+        },
+        {
+          "type": "text",
+          "id": "lead_text",
+          "label": "Left text",
+          "default": "15%",
+          "visible_if": "{{ block.settings.display_type == 'text' }}"
+        },
+        {
+          "type": "text",
+          "id": "detail_line_1",
+          "label": "Right line 1",
+          "default": "OFF",
+          "info": "Shown in capitals.",
+          "visible_if": "{{ block.settings.display_type == 'text' }}"
+        },
+        {
+          "type": "text",
+          "id": "detail_line_2",
+          "label": "Right line 2",
+          "info": "Leave blank to show only the first line.",
+          "visible_if": "{{ block.settings.display_type == 'text' }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image",
+          "visible_if": "{{ block.settings.display_type == 'image' }}"
+        },
+        {
+          "type": "text",
+          "id": "condition",
+          "label": "Condition",
+          "default": "On orders of $199 or more"
+        },
+        {
+          "type": "header",
+          "content": "Card colors"
+        },
+        {
+          "type": "color",
+          "id": "background_color",
+          "label": "Background",
+          "default": "#fee9c2"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text",
+          "default": "#343230"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "test-Campaign gifts",
+      "blocks": [
+        {
+          "type": "gift",
+          "settings": {
+            "name": "Extra sitewide discount",
+            "display_type": "text",
+            "lead_text": "15%",
+            "detail_line_1": "OFF",
+            "detail_line_2": "Sitewide",
+            "condition": "For up to 60% off your total",
+            "background_color": "#8a2334",
+            "text_color": "#fde9d9"
+          }
+        },
+        {
+          "type": "gift",
+          "settings": {
+            "name": "Free sleep mask: EyeSnooze Lite",
+            "display_type": "image",
+            "condition": "On orders of $199 or more",
+            "background_color": "#fee9c2",
+            "text_color": "#343230"
+          }
+        },
+        {
+          "type": "gift",
+          "settings": {
+            "name": "Free water bottle & EyeSnooze Lite",
+            "display_type": "image",
+            "condition": "On orders of $300 or more",
+            "background_color": "#fef2dc",
+            "text_color": "#343230"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
