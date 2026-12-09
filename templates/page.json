@@ -171,7 +171,12 @@
       "name": "Best Seller",
       "settings": {
         "best-seller-title": "Best sellers of the season. Beloved, for good reason",
-        "best-seller-product-list": []
+        "best-seller-product-list": [
+          "home-cushion-30",
+          "home-glass-250",
+          "home-tray-18",
+          "home-vase-30"
+        ]
       }
     },
     "featured_collection_K4ARA6": {
