@@ -1,29 +1,189 @@
-<div>
-    <h2>{{ section.settings.best-seller-title }}</h2>
-</div>
+{{ 'section-best-seller.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign products = section.settings['best-seller-product-list']
+  assign product_count = products.size | default: 0
+  assign discount_percent = section.settings.discount_percent | default: 15
+  assign button_label = section.settings.button_label
+  assign heading = section.settings['best-seller-title']
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    --bs-bg: {{ section.settings.background_color }};
+    --bs-heading: {{ section.settings.heading_color }};
+    --bs-button: {{ section.settings.button_background }};
+    --bs-button-text: {{ section.settings.button_text }};
+    --bs-save: {{ section.settings.save_background }};
+    --bs-save-text: {{ section.settings.save_text }};
+    --bs-pad-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+    --bs-pad-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+  }
+
+  @media screen and (min-width: 750px) {
+    #shopify-section-{{ section.id }} {
+      --bs-pad-top: {{ section.settings.padding_top }}px;
+      --bs-pad-bottom: {{ section.settings.padding_bottom }}px;
+    }
+  }
+{%- endstyle -%}
+
+{%- if product_count > 0 or request.design_mode -%}
+  <div class="best-seller__shell">
+  <div class="best-seller__inner">
+    {%- if heading != blank -%}
+      {%- assign heading_escaped = heading | escape -%}
+      {%- assign heading_html = heading_escaped | newline_to_br -%}
+      <h2 class="best-seller__title">
+        {%- if heading_html != heading_escaped -%}
+          {{ heading_html }}
+        {%- else -%}
+          {%- assign heading_parts = heading | split: '. ' -%}
+          {%- if heading_parts.size > 1 -%}
+            {%- for part in heading_parts -%}
+              {{ part | escape }}
+              {%- unless forloop.last -%}
+                .<br>
+              {%- endunless -%}
+            {%- endfor -%}
+          {%- else -%}
+            {{ heading_escaped }}
+          {%- endif -%}
+        {%- endif -%}
+      </h2>
+    {%- endif -%}
+
+    {%- if product_count > 0 -%}
+      <ul class="best-seller__grid" role="list">
+        {%- for product in products -%}
+          {%- if product == blank -%}
+            {%- continue -%}
+          {%- endif -%}
+          <li class="best-seller__item">
+            {% render 'best-seller-card',
+              product: product,
+              discount_percent: discount_percent,
+              button_label: button_label
+            %}
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- elsif request.design_mode -%}
+      <p class="best-seller__empty">Select products to show them here.</p>
+    {%- endif -%}
+  </div>
+  </div>
+{%- endif -%}
 
 {% schema %}
 {
-    "name": "Best Seller",
-    "tag": "section",
-    "class": "best-seller",
-    "settings": [
-        {
-            "type": "text",
-            "label": "Title",
-            "id": "best-seller-title",
-            "default": "Best sellers of the season. Beloved, for good reason"
-        },
-        {
-            "type": "product_list",
-            "label": "Product",
-            "id": "best-seller-product-list"
-        }
-    ],
-    "presets": [
-        {
-            "name": "Best Seller"
-        }
-    ]
+  "name": "Best Seller",
+  "tag": "section",
+  "class": "best-seller",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "best-seller-title",
+      "label": "Title",
+      "default": "Best sellers of the season.\nBeloved, for good reason.",
+      "info": "Each line break becomes a new line. A single line breaks after each period."
+    },
+    {
+      "type": "product_list",
+      "id": "best-seller-product-list",
+      "label": "Products",
+      "limit": 8,
+      "info": "The first product image is the large photo. The second image is the small thumbnail."
+    },
+    {
+      "type": "range",
+      "id": "discount_percent",
+      "label": "Discount percent",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "%",
+      "default": 15,
+      "info": "The shown price is the selling price minus this percent. A higher compare-at price stays crossed out."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Buy Now"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#2e323b"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Button background",
+      "default": "#edcb92"
+    },
+    {
+      "type": "color",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "#645035"
+    },
+    {
+      "type": "color",
+      "id": "save_background",
+      "label": "Save badge",
+      "default": "#8a2334"
+    },
+    {
+      "type": "color",
+      "id": "save_text",
+      "label": "Save badge text",
+      "default": "#fff6f7"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "Best Seller"
+    }
+  ]
 }
 {% endschema %}
