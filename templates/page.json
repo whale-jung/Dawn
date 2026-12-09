@@ -103,12 +103,12 @@
             "detail_line_2": "OFF",
             "condition": "For up to 60% off your total",
             "background_color": "#8a2334",
-            "number_color": "#FDF2DE",
-            "name_color": "#FDF2DE",
-            "lead_color": "#FDF2DE",
-            "detail_color": "#FDF2DE",
-            "detail_secondary_color": "#FDF2DE",
-            "condition_color": "#FDF2DE"
+            "number_color": "#fdf2de",
+            "name_color": "#fdf2de",
+            "lead_color": "#fdf2de",
+            "detail_color": "#fdf2de",
+            "detail_secondary_color": "#fdf2de",
+            "condition_color": "#fdf2de"
           }
         },
         "gift_NyEAQg": {
@@ -166,6 +166,14 @@
         "padding_bottom": 56
       }
     },
+    "test_best_seller_UdiyzC": {
+      "type": "test-best-seller",
+      "name": "Best Seller",
+      "settings": {
+        "best-seller-title": "Best sellers of the season. Beloved, for good reason",
+        "best-seller-product-list": []
+      }
+    },
     "featured_collection_K4ARA6": {
       "type": "featured-collection",
       "name": "t:sections.featured-collection.presets.name",
@@ -202,6 +210,7 @@
     "test_service_info_marquee_Yg6BXh",
     "test_anchor_nav_ttwnBJ",
     "test_campaign_gifts_GkbPRJ",
+    "test_best_seller_UdiyzC",
     "featured_collection_K4ARA6"
   ]
 }
