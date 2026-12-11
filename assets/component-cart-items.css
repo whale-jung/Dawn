@@ -371,6 +371,25 @@ cart-items .title-wrapper-with-link {
   text-decoration-thickness: 0.2rem;
 }
 
+.cart-item--gift .cart-item__name {
+  margin: 0;
+}
+
+.cart-item--gift .cart-item__name:hover {
+  text-decoration: none;
+}
+
+.cart-item__gift-note {
+  margin: 0.4rem 0 0;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.cart-item__gift-qty {
+  display: flex;
+  align-items: center;
+  min-height: 4.5rem;
+}
+
 .cart-item__price-wrapper > * {
   display: block;
   margin: 0;

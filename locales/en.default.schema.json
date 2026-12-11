@@ -350,6 +350,17 @@
         "show_cart_note": {
           "label": "Cart note"
         },
+        "gift": {
+          "header": "Free gift",
+          "enabled": {
+            "label": "Add a free gift to every order",
+            "info": "Adds one gift when the cart has a paid item, and removes it when the cart is empty."
+          },
+          "variant_id": {
+            "label": "Gift variant ID",
+            "info": "Numeric variant ID of a $0 product titled Gift. Checkout shows that product title, so keep the real item off the title, image, and description."
+          }
+        },
         "cart_drawer": {
           "header": "Cart drawer",
           "collection": {

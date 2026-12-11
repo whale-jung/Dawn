@@ -51,6 +51,9 @@
 
     <script src="{{ 'constants.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'pubsub.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'cart-sections.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'cart-gift.js' | asset_url }}" defer="defer"></script>
+    <script src="{{ 'cart-discount.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'global.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'cart-disclosure-modal.js' | asset_url }}" defer="defer"></script>
     <script src="{{ 'cart-disclosure-tooltip.js' | asset_url }}" defer="defer"></script>
@@ -362,6 +365,17 @@
       window.cartStrings = {
         error: `{{ 'sections.cart.cart_error' | t }}`,
         quantityError: `{{ 'sections.cart.cart_quantity_error_html' | t: quantity: '[quantity]' }}`,
+      };
+
+      window.cartGiftConfig = {
+        enabled: {{ settings.cart_gift_enabled | json }},
+        variantId: {{ settings.cart_gift_variant_id | default: '' | json }},
+      };
+
+      window.cartDiscountStrings = {
+        empty: `{{ 'sections.cart.discount_error_empty' | t }}`,
+        invalid: `{{ 'sections.cart.discount_error_invalid' | t }}`,
+        error: `{{ 'sections.cart.discount_error' | t }}`,
       };
 
       window.variantStrings = {

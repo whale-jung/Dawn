@@ -1449,6 +1449,23 @@
         "id": "cart_color_scheme",
         "label": "t:sections.all.colors.label",
         "default": "scheme-1"
+      },
+      {
+        "type": "header",
+        "content": "t:settings_schema.cart.settings.gift.header"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_gift_enabled",
+        "label": "t:settings_schema.cart.settings.gift.enabled.label",
+        "info": "t:settings_schema.cart.settings.gift.enabled.info",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cart_gift_variant_id",
+        "label": "t:settings_schema.cart.settings.gift.variant_id.label",
+        "info": "t:settings_schema.cart.settings.gift.variant_id.info"
       }
     ]
   },

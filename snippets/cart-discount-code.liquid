@@ -1,0 +1,51 @@
+{% doc %}
+  Discount code field for the cart page and cart drawer.
+
+  @param {string} context - Unique suffix for input ids. Use "page" or "drawer".
+
+  @example
+  {% render 'cart-discount-code', context: 'page' %}
+{% enddoc %}
+
+<cart-discount class="cart-discount">
+  <form class="cart-discount__form" data-cart-discount-form>
+    <div class="cart-discount__controls">
+      <div class="field">
+        <input
+          id="CartDiscount-{{ context }}"
+          class="field__input"
+          type="text"
+          name="discount"
+          placeholder=" "
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          aria-label="{{ 'sections.cart.discount_label' | t }}"
+        >
+        <label class="field__label" for="CartDiscount-{{ context }}">
+          {{ 'sections.cart.discount_label' | t }}
+        </label>
+      </div>
+      <button class="cart-discount__apply button button--secondary" type="submit">
+        {{ 'sections.cart.discount_apply' | t }}
+      </button>
+    </div>
+  </form>
+  <div class="cart-discount__applied" data-cart-discount-applied hidden>
+    <p class="cart-discount__code">
+      <span class="svg-wrapper">{{ 'icon-discount.svg' | inline_asset_content }}</span>
+      <span data-cart-discount-code></span>
+      <span class="visually-hidden">{{ 'sections.cart.discount_applied' | t }}</span>
+    </p>
+    <button class="cart-discount__remove link" type="button" data-cart-discount-remove>
+      {{ 'sections.cart.discount_remove' | t }}
+    </button>
+  </div>
+  <p
+    id="CartDiscount-error-{{ context }}"
+    class="cart-discount__error"
+    data-cart-discount-error
+    role="alert"
+    hidden
+  ></p>
+</cart-discount>

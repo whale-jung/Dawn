@@ -69,41 +69,55 @@ if (!customElements.get('product-form')) {
               return;
             } else if (!this.cart) {
               this.resolveCartLinesUpdate(linesUpdateDeferred);
-              window.location = window.routes.cart_url;
-              return;
+              const redirect = () => {
+                window.location = window.routes.cart_url;
+              };
+              return publish(PUB_SUB_EVENTS.cartUpdate, {
+                source: 'product-form',
+                productVariantId: variantId,
+                cartData: response,
+              }).then(redirect, redirect);
             }
 
             this.resolveCartLinesUpdate(linesUpdateDeferred);
 
             const startMarker = CartPerformance.createStartingMarker('add:wait-for-subscribers');
-            if (!this.error)
-              publish(PUB_SUB_EVENTS.cartUpdate, {
-                source: 'product-form',
-                productVariantId: variantId,
-                cartData: response,
-              }).then(() => {
-                CartPerformance.measureFromMarker('add:wait-for-subscribers', startMarker);
+            const cartUpdated = !this.error
+              ? publish(PUB_SUB_EVENTS.cartUpdate, {
+                  source: 'product-form',
+                  productVariantId: variantId,
+                  cartData: response,
+                })
+              : Promise.resolve();
+
+            const paint = () => {
+              CartPerformance.measureFromMarker('add:wait-for-subscribers', startMarker);
+              CartPerformance.measure('add:paint-updated-sections', () => {
+                this.cart.renderContents(response);
               });
+            };
+
             this.error = false;
             const quickAddModal = this.closest('quick-add-modal');
             if (quickAddModal) {
-              document.body.addEventListener(
-                'modalClosed',
+              return cartUpdated.then(
                 () => {
-                  setTimeout(() => {
-                    CartPerformance.measure("add:paint-updated-sections", () => {
-                      this.cart.renderContents(response);
-                    });
-                  });
+                  document.body.addEventListener(
+                    'modalClosed',
+                    () => {
+                      setTimeout(paint);
+                    },
+                    { once: true }
+                  );
+                  quickAddModal.hide(true);
                 },
-                { once: true }
+                () => {
+                  quickAddModal.hide(true);
+                }
               );
-              quickAddModal.hide(true);
-            } else {
-              CartPerformance.measure("add:paint-updated-sections", () => {
-                this.cart.renderContents(response);
-              });
             }
+
+            return cartUpdated.then(paint, paint);
           })
           .catch((e) => {
             console.error(e);

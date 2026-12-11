@@ -312,6 +312,17 @@
         "image": "Product image"
       },
       "update": "Update",
+      "discount_label": "Discount code",
+      "discount_apply": "Apply",
+      "discount_remove": "Remove",
+      "discount_applied": "applied",
+      "discount_error_empty": "Enter a discount code",
+      "discount_error_invalid": "That discount code can't be applied",
+      "discount_error": "Couldn't apply the discount code. Try again.",
+      "gift_title": "Gift",
+      "gift_note": "A gift is included with your order.",
+      "gift_free": "Free",
+      "gift_quantity": "Gift, quantity 1",
       "login": {
         "title": "Have an account?",
         "paragraph_html": "<a href=\"{{ link }}\" class=\"link underlined-link\">Log in</a> to check out faster."

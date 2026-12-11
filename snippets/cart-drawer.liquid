@@ -122,9 +122,16 @@
 
                   <tbody role="rowgroup">
                     {%- for item in cart.items -%}
+                      {%- liquid
+                        assign gift_variant_id = settings.cart_gift_variant_id | plus: 0
+                        assign is_gift_line = false
+                        if settings.cart_gift_enabled and gift_variant_id > 0 and item.variant_id == gift_variant_id
+                          assign is_gift_line = true
+                        endif
+                      -%}
                       <tr
                         id="CartDrawer-Item-{{ item.index | plus: 1 }}"
-                        class="cart-item{% if item.parent_relationship.parent != null %} cart-item__nested-line{% endif %}"
+                        class="cart-item{% if is_gift_line %} cart-item--gift{% endif %}{% if item.parent_relationship.parent != null %} cart-item__nested-line{% endif %}"
                         role="row"
                         {% if item.parent_relationship.parent != null %}
                           aria-label="{{- 'products.product.nested_label' | t: title: item.product.title, parent_title: item.parent_relationship.parent.title | escape -}}"
@@ -137,11 +144,13 @@
                         >
                           {% if item.image %}
                             {% comment %} Leave empty space due to a:empty CSS display: none rule {% endcomment %}
-                            <a href="{{ item.url }}" class="cart-item__link" tabindex="-1" aria-hidden="true"> </a>
+                            {%- unless is_gift_line -%}
+                              <a href="{{ item.url }}" class="cart-item__link" tabindex="-1" aria-hidden="true"> </a>
+                            {%- endunless -%}
                             <img
                               class="cart-item__image"
                               src="{{ item.image | image_url: width: 300 }}"
-                              alt="{{ item.image.alt | escape }}"
+                              alt="{% if is_gift_line %}{{ 'sections.cart.gift_title' | t | escape }}{% else %}{{ item.image.alt | escape }}{% endif %}"
                               loading="lazy"
                               width="150"
                               height="{{ 150 | divided_by: item.image.aspect_ratio | ceil }}"
@@ -150,22 +159,31 @@
                         </td>
 
                         <td class="cart-item__details" role="cell" headers="CartDrawer-ColumnProduct">
-                          {%- if settings.show_vendor -%}
+                          {%- if settings.show_vendor and is_gift_line == false -%}
                             <p class="caption-with-letter-spacing light">{{ item.product.vendor }}</p>
                           {%- endif -%}
 
                           <div class="cart-item__title">
-                            <a href="{{ item.url }}" class="cart-item__name h4 break">
-                              {{- item.product.title | escape -}}
-                            </a>
-                            {%- assign cart_disclosure_modal_id = 'CartDisclosureModal-drawer-' | append: item.key | replace: ':', '-' -%}
-                            {%- render 'cart-disclosure-indicator',
-                              product: item.product,
-                              modal_id: cart_disclosure_modal_id
-                            -%}
+                            {%- if is_gift_line -%}
+                              <p class="cart-item__name h4 break">{{ 'sections.cart.gift_title' | t }}</p>
+                            {%- else -%}
+                              <a href="{{ item.url }}" class="cart-item__name h4 break">
+                                {{- item.product.title | escape -}}
+                              </a>
+                              {%- assign cart_disclosure_modal_id = 'CartDisclosureModal-drawer-' | append: item.key | replace: ':', '-' -%}
+                              {%- render 'cart-disclosure-indicator',
+                                product: item.product,
+                                modal_id: cart_disclosure_modal_id
+                              -%}
+                            {%- endif -%}
                           </div>
+                          {%- if is_gift_line -%}
+                            <p class="cart-item__gift-note caption">{{ 'sections.cart.gift_note' | t }}</p>
+                          {%- endif -%}
 
-                          {%- if item.original_price != item.final_price -%}
+                          {%- if is_gift_line and item.final_price == 0 -%}
+                            <div class="product-option cart-item__gift-price">{{ 'sections.cart.gift_free' | t }}</div>
+                          {%- elsif item.original_price != item.final_price -%}
                             <div class="cart-item__discounted-prices">
                               <span class="visually-hidden">
                                 {{ 'products.product.price.regular_price' | t }}
@@ -186,6 +204,7 @@
                             </div>
                           {%- endif -%}
 
+                          {%- unless is_gift_line -%}
                           {%- if item.product.has_only_default_variant == false
                             or item.properties.size != 0
                             or item.selling_plan_allocation != null
@@ -242,12 +261,15 @@
                               </li>
                             {%- endfor -%}
                           </ul>
+                          {%- endunless -%}
                         </td>
 
                         <td class="cart-item__totals right" role="cell" headers="CartDrawer-ColumnTotal">
                           {%- render 'loading-spinner' -%}
                           <div class="cart-item__price-wrapper">
-                            {%- if item.original_line_price != item.final_line_price -%}
+                            {%- if is_gift_line and item.final_line_price == 0 -%}
+                              <span class="price price--end">{{ 'sections.cart.gift_free' | t }}</span>
+                            {%- elsif item.original_line_price != item.final_line_price -%}
                               <div class="cart-item__discounted-prices">
                                 <span class="visually-hidden">
                                   {{ 'products.product.price.regular_price' | t }}
@@ -268,7 +290,7 @@
                               </span>
                             {%- endif -%}
 
-                            {%- if item.variant.available and item.unit_price_measurement -%}
+                            {%- if is_gift_line == false and item.variant.available and item.unit_price_measurement -%}
                               {% render 'unit-price',
                                 price: item.unit_price,
                                 measurement: item.unit_price_measurement
@@ -292,6 +314,13 @@
                           role="cell"
                           headers="CartDrawer-ColumnQuantity"
                         >
+                          {%- if is_gift_line -%}
+                            <input type="hidden" name="updates[]" value="1">
+                            <div class="cart-item__gift-qty">
+                              <span class="visually-hidden">{{ 'sections.cart.gift_quantity' | t }}</span>
+                              <span aria-hidden="true">1</span>
+                            </div>
+                          {%- else -%}
                           <quantity-popover>
                             <div class="cart-item__quantity-wrapper quantity-popover-wrapper">
                               <div class="quantity-popover-container{% if has_qty_rules or has_vol_pricing %} quantity-popover-container--hover{% endif %}">
@@ -472,6 +501,7 @@
                               </span>
                             </div>
                           </quantity-popover>
+                          {%- endif -%}
                         </td>
                       </tr>
                     {%- endfor -%}
@@ -512,6 +542,7 @@
         <!-- Subtotals -->
 
         <div class="cart-drawer__footer" {{ block.shopify_attributes }}>
+          {%- render 'cart-discount-code', context: 'drawer' -%}
           <div>
             {%- if cart.cart_level_discount_applications.size > 0 -%}
               <ul class="discounts list-unstyled" role="list" aria-label="{{ 'customer.order.discount' | t }}">
