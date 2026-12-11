@@ -238,6 +238,7 @@
                         {%- if is_gift_line == false and item.variant.available and item.unit_price_measurement -%}
                           {% render 'unit-price', price: item.unit_price, measurement: item.unit_price_measurement %}
                         {%- endif -%}
+                        {%- render 'cart-line-savings', item: item, is_gift_line: is_gift_line -%}
                       </div>
                     </td>
                     {%- liquid
@@ -474,6 +475,7 @@
                         {%- if is_gift_line == false and item.variant.available and item.unit_price_measurement -%}
                           {% render 'unit-price', price: item.unit_price, measurement: item.unit_price_measurement %}
                         {%- endif -%}
+                        {%- render 'cart-line-savings', item: item, is_gift_line: is_gift_line -%}
                       </div>
                     </td>
                   </tr>

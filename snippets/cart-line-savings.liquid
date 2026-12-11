@@ -1,0 +1,19 @@
+{% doc %}
+  Savings on one cart line after Shopify applies a discount.
+
+  @param {line_item} item - Cart line to measure.
+  @param {boolean} [is_gift_line] - Gift lines stay unlabeled.
+
+  @example
+  {% render 'cart-line-savings', item: item, is_gift_line: is_gift_line %}
+{% enddoc %}
+
+{%- unless is_gift_line -%}
+  {%- assign line_savings = item.original_line_price | minus: item.final_line_price -%}
+  {%- if line_savings > 0 -%}
+    {%- assign line_savings_money = line_savings | money -%}
+    <span class="cart-item__savings">
+      {{ 'sections.cart.line_savings' | t: amount: line_savings_money }}
+    </span>
+  {%- endif -%}
+{%- endunless -%}

@@ -296,6 +296,7 @@
                                 measurement: item.unit_price_measurement
                               %}
                             {%- endif -%}
+                            {%- render 'cart-line-savings', item: item, is_gift_line: is_gift_line -%}
                           </div>
                         </td>
                         {%- liquid
@@ -557,10 +558,7 @@
             {%- endif -%}
           </div>
 
-          <div class="totals" role="status">
-            <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
-            <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
-          </div>
+          {%- render 'cart-price-summary' -%}
 
           <small class="tax-note caption-large rte">
             {%- if cart.duties_included and cart.taxes_included -%}

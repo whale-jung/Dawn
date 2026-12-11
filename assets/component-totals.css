@@ -29,6 +29,44 @@
   font-size: 1.8rem;
 }
 
+.cart-price-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.cart-price-summary .totals {
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+}
+
+.cart-price-summary .totals > * + * {
+  margin-left: 1.6rem;
+}
+
+.totals--compare > * {
+  font-size: 1.4rem;
+}
+
+.totals__compare,
+.totals__compare-value {
+  margin: 0;
+  font-family: var(--font-body-family);
+  font-style: var(--font-body-style);
+  font-weight: var(--font-body-weight);
+  color: rgba(var(--color-foreground), 0.75);
+}
+
+.cart-item__savings {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 1.2rem;
+  letter-spacing: 0.04rem;
+  color: rgba(var(--color-foreground), 0.75);
+}
+
 .cart__ctas + .totals {
   margin-top: 2rem;
 }

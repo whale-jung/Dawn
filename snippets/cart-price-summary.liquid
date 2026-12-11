@@ -1,0 +1,26 @@
+{% doc %}
+  Cart original total, savings, and the total after discounts.
+
+  Renders the original total and savings only after Shopify has applied a discount.
+
+  @example
+  {% render 'cart-price-summary' %}
+{% enddoc %}
+
+<div class="cart-price-summary">
+  {%- if cart.total_discount > 0 -%}
+    <div class="totals totals--compare">
+      <h3 class="totals__compare">{{ 'sections.cart.original_total' | t }}</h3>
+      <p class="totals__compare-value">{{ cart.original_total_price | money_with_currency }}</p>
+    </div>
+    <div class="totals totals--compare">
+      <h3 class="totals__compare">{{ 'sections.cart.total_savings' | t }}</h3>
+      <p class="totals__compare-value">−{{ cart.total_discount | money_with_currency }}</p>
+    </div>
+  {%- endif -%}
+
+  <div class="totals" role="status">
+    <h2 class="totals__total">{{ 'sections.cart.estimated_total' | t }}</h2>
+    <p class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
+  </div>
+</div>
