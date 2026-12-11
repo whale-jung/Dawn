@@ -30,7 +30,7 @@
 
 {%- if product_count > 0 or request.design_mode -%}
   <div class="best-seller__shell">
-  <div class="best-seller__inner">
+  <div class="best-seller__inner page-width">
     {%- if heading != blank -%}
       {%- assign heading_escaped = heading | escape -%}
       {%- assign heading_html = heading_escaped | newline_to_br -%}
