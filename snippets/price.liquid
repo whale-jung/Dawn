@@ -12,7 +12,6 @@
   {% render 'price', product: product, use_variant: true, show_badges: true, price_class: 'price--large' %}
 {%- enddoc -%}
 {%- liquid
-  echo product
   if use_variant
     assign target = product.selected_or_first_available_variant
   elsif placeholder
@@ -123,3 +122,5 @@
     {%- endif -%}
   </div>
 {% endunless %}
+
+{% echo product %}
