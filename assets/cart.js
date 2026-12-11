@@ -192,14 +192,22 @@ class CartItems extends window.StandardEvents.createViewEventElement(HTMLElement
       .then((response) => {
         return response.text();
       })
-      .then((state) => {
-        const parsedState = JSON.parse(state);
+      .then(async (state) => {
+        let parsedState = JSON.parse(state);
 
         if (parsedState.errors) {
           this.dispatchCartErrorEvent(parsedState.errors, 'INVALID');
           linesUpdateDeferred?.reject(new Error(parsedState.errors));
         } else {
           this.resolveCartLinesUpdate(linesUpdateDeferred, parsedState);
+          if (window.themeCart?.syncGiftCart) {
+            const giftState = await window.themeCart.syncGiftCart({ apply: false });
+            if (giftState?.changed && giftState.cart) {
+              parsedState = Object.assign({}, parsedState, giftState.cart, {
+                sections: Object.assign({}, parsedState.sections, giftState.sections || {}),
+              });
+            }
+          }
         }
 
         CartPerformance.measure(`${eventTarget}:paint-updated-sections`, () => {

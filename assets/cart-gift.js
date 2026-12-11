@@ -20,6 +20,10 @@
     return Boolean(data && Array.isArray(data.items) && typeof data.item_count === 'number');
   }
 
+  function isGiftItem(item) {
+    return Number(item?.variant_id || item?.id) === variantId;
+  }
+
   function postJson(url, body) {
     return fetch(url, {
       method: 'POST',
@@ -31,17 +35,18 @@
       body: JSON.stringify(body),
     }).then(async (response) => {
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok || payload.status) {
+      const rejected = !response.ok || (payload.status && payload.description && !Array.isArray(payload.items));
+      if (rejected) {
         const error = new Error(payload.description || payload.message || 'gift');
-        error.permanent = true;
+        error.permanent = Number(payload.status) === 422;
         throw error;
       }
       return payload;
     });
   }
 
-  function changeLine(lineKey, quantity) {
-    return postJson(routes.cart_change_url, { id: lineKey, quantity });
+  function changeLine(line, quantity) {
+    return postJson(routes.cart_change_url, { line, quantity });
   }
 
   function addGift() {
@@ -50,41 +55,75 @@
     });
   }
 
-  async function ensureGift(cart) {
-    if (blocked) return null;
+  async function removeGiftLines(cart) {
+    let current = cart;
 
-    const gifts = cart.items.filter((item) => Number(item.variant_id) === variantId);
-    const merchandise = cart.items.filter((item) => Number(item.variant_id) !== variantId);
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const giftLines = current.items.reduce((lines, item, index) => {
+        if (isGiftItem(item)) lines.push(index + 1);
+        return lines;
+      }, []);
+      const hasMerchandise = current.items.some((item) => !isGiftItem(item));
+      if (hasMerchandise || giftLines.length === 0) return current;
 
-    if (merchandise.length === 0) {
-      if (gifts.length === 0) return null;
-      for (const gift of gifts) {
-        await changeLine(gift.key, 0);
+      const line = giftLines[giftLines.length - 1];
+      try {
+        const changed = await changeLine(line, 0);
+        current = isCartPayload(changed) ? changed : await window.themeCart.fetchCart();
+      } catch (error) {
+        await postJson(routes.cart_update_url, { updates: { [variantId]: 0 } });
+        return window.themeCart.fetchCart();
       }
-      return window.themeCart.fetchCart();
     }
 
-    if (gifts.length === 1 && gifts[0].quantity === 1) return null;
+    return current;
+  }
 
-    if (gifts.length === 0) {
-      await addGift();
+  async function ensureGift(cart) {
+    let current = cart;
+    const gifts = () => current.items.filter(isGiftItem);
+    const hasMerchandise = () => current.items.some((item) => !isGiftItem(item));
+
+    if (!hasMerchandise()) {
+      if (gifts().length === 0) return null;
+      return removeGiftLines(current);
+    }
+
+    if (gifts().length === 1 && gifts()[0].quantity === 1) return null;
+
+    current = await window.themeCart.fetchCart();
+    if (!hasMerchandise()) {
+      if (gifts().length === 0) return null;
+      return removeGiftLines(current);
+    }
+
+    if (gifts().length === 0) {
+      if (blocked) return null;
+      try {
+        await addGift();
+      } catch (error) {
+        if (error?.permanent) blocked = true;
+        throw error;
+      }
     } else {
-      await changeLine(gifts[0].key, 1);
-      for (const extra of gifts.slice(1)) {
-        await changeLine(extra.key, 0);
+      const giftLines = current.items.reduce((lines, item, index) => {
+        if (isGiftItem(item)) lines.push(index + 1);
+        return lines;
+      }, []);
+      await changeLine(giftLines[0], 1);
+      for (const line of giftLines.slice(1).reverse()) {
+        await changeLine(line, 0);
       }
     }
 
     return window.themeCart.fetchCart();
   }
 
-  async function sync(event) {
-    if (blocked) return;
-
+  async function sync(options) {
     try {
-      const cart = isCartPayload(event?.cartData) ? event.cartData : await window.themeCart.fetchCart();
+      const cart = await window.themeCart.fetchCart();
       const updated = await ensureGift(cart);
-      if (!updated) return;
+      if (!updated) return { changed: false };
 
       let sections = {};
       try {
@@ -93,23 +132,30 @@
         console.error(error);
       }
 
-      if (event?.cartData) {
-        event.cartData.sections = Object.assign({}, event.cartData.sections, sections);
+      if (options?.event?.cartData) {
+        options.event.cartData.sections = Object.assign({}, options.event.cartData.sections, sections);
+        options.event.cartData.item_count = updated.item_count;
+        options.event.cartData.items = updated.items;
       }
-      window.themeCart.applySections(sections, updated);
+      if (options?.apply !== false) window.themeCart.applySections(sections, updated);
+      return { changed: true, cart: updated, sections };
     } catch (error) {
-      if (error?.permanent) blocked = true;
       console.error(error);
+      return { changed: false };
     }
   }
 
+  window.themeCart.syncGiftCart = function syncGiftCart(options) {
+    return enqueue(() => sync(options || { apply: true }));
+  };
+
   subscribe(PUB_SUB_EVENTS.cartUpdate, (event) => {
-    if (event?.source === 'cart-gift') return Promise.resolve();
-    return enqueue(() => sync(event));
+    if (event?.source === 'cart-gift' || event?.source === 'cart-items') return Promise.resolve();
+    return window.themeCart.syncGiftCart({ apply: true, event });
   });
 
   document.addEventListener('DOMContentLoaded', () => {
-    enqueue(() => sync());
+    window.themeCart.syncGiftCart({ apply: true });
   });
 
   document.addEventListener(
