@@ -390,6 +390,34 @@ cart-items .title-wrapper-with-link {
   min-height: 4.5rem;
 }
 
+.cart-item__price-breakdown {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.8rem 0 0;
+}
+
+.cart-item__price-breakdown > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin: 0;
+}
+
+.cart-item__price-breakdown dt,
+.cart-item__price-breakdown dd {
+  margin: 0;
+  font-size: 1.3rem;
+  line-height: 1.4;
+}
+
+.cart-item__price-breakdown dt {
+  color: rgba(var(--color-foreground), 0.7);
+}
+
+.cart-item__price-breakdown-difference {
+  white-space: nowrap;
+}
+
 .cart-item__price-wrapper > * {
   display: block;
   margin: 0;

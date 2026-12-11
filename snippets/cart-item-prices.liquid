@@ -1,0 +1,59 @@
+{% doc %}
+  Original price, discounted price, and difference for one cart line.
+
+  Uses line totals, including discounts Shopify allocates to this line.
+  `presentation` `details` lists all three amounts. `total` prints only the discounted line total.
+
+  @param {line_item} item - Cart line to price.
+  @param {boolean} [is_gift_line] - Gift lines show as free.
+  @param {string} [presentation] - `details` or `total`. Defaults to `details`.
+
+  @example
+  {% render 'cart-item-prices', item: item, is_gift_line: is_gift_line %}
+{% enddoc %}
+
+{%- liquid
+  assign price_presentation = presentation | default: 'details'
+  assign allocation_total = 0
+  for allocation in item.discount_allocations
+    assign allocation_total = allocation_total | plus: allocation.amount
+  endfor
+  assign line_level_difference = item.original_line_price | minus: item.final_line_price
+  assign price_difference = allocation_total
+  if line_level_difference > price_difference
+    assign price_difference = line_level_difference
+  endif
+  assign price_before = item.original_line_price
+  assign price_after = price_before | minus: price_difference
+-%}
+
+{%- if is_gift_line and item.final_line_price == 0 -%}
+  {%- if price_presentation == 'total' -%}
+    <span class="price price--end">{{ 'sections.cart.gift_free' | t }}</span>
+  {%- else -%}
+    <div class="product-option cart-item__gift-price">{{ 'sections.cart.gift_free' | t }}</div>
+  {%- endif -%}
+{%- elsif price_presentation == 'total' -%}
+  <span class="price price--end">{{ price_after | money }}</span>
+{%- else -%}
+  <dl class="cart-item__price-breakdown">
+    <div>
+      <dt>{{ 'sections.cart.item_original_price' | t }}</dt>
+      <dd>{{ price_before | money }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'sections.cart.item_discounted_price' | t }}</dt>
+      <dd>{{ price_after | money }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'sections.cart.item_price_difference' | t }}</dt>
+      <dd class="cart-item__price-breakdown-difference">
+        {%- if price_difference > 0 -%}
+          −{{ price_difference | money }}
+        {%- else -%}
+          {{ 0 | money }}
+        {%- endif -%}
+      </dd>
+    </div>
+  </dl>
+{%- endif -%}
