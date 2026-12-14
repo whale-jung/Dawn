@@ -30,45 +30,6 @@
   padding: var(--bs-pad-top) 0 var(--bs-pad-bottom);
 }
 
-.best-seller__shell::before,
-.best-seller__shell::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.85);
-  pointer-events: none;
-}
-
-.best-seller__shell::before {
-  top: 28px;
-  left: 18%;
-  box-shadow:
-    12vw 8px 0 0 rgba(255, 255, 255, 0.55),
-    28vw 46px 0 -0.5px rgba(255, 255, 255, 0.7),
-    46vw 18px 0 0 rgba(255, 255, 255, 0.4),
-    63vw 64px 0 -0.5px rgba(255, 255, 255, 0.65),
-    81vw 22px 0 0 rgba(255, 255, 255, 0.5),
-    94vw 70px 0 0 rgba(255, 255, 255, 0.75),
-    8vw 120px 0 -0.5px rgba(255, 255, 255, 0.35),
-    72vw 110px 0 0 rgba(255, 255, 255, 0.45);
-}
-
-.best-seller__shell::after {
-  top: auto;
-  right: 12%;
-  bottom: 36px;
-  width: 2px;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.45);
-  box-shadow:
-    -18vw -20px 0 0 rgba(255, 255, 255, 0.35),
-    8vw 10px 0 0 rgba(255, 255, 255, 0.5),
-    -40vw 16px 0 -0.5px rgba(255, 255, 255, 0.4);
-}
-
 .best-seller__inner {
   position: relative;
   z-index: 1;
