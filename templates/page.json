@@ -223,7 +223,6 @@
         "title": "Thoughtful gifts within budget.",
         "anchor": "shop-by-budget",
         "discount_percent": 15,
-        "products_to_show": 3,
         "button_label": "Add to Cart",
         "background_color": "#f8f4ec",
         "heading_color": "#2c2c2c",

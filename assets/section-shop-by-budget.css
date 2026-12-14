@@ -165,18 +165,103 @@ shop-budget,
   display: none !important;
 }
 
+.shop-budget__carousel {
+  --sbb-per-page: 2;
+  --sbb-gap: 1rem;
+  min-width: 0;
+}
+
 .shop-budget__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.2rem 1rem;
+  display: flex;
+  gap: var(--sbb-gap);
   margin: 0;
   padding: 0;
+  overflow-x: auto;
   list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.shop-budget__grid::-webkit-scrollbar {
+  display: none;
 }
 
 .shop-budget__item {
   display: flex;
+  flex: 0 0 calc((100% - (var(--sbb-per-page) - 1) * var(--sbb-gap)) / var(--sbb-per-page));
   min-width: 0;
+  scroll-snap-align: start;
+}
+
+.shop-budget__pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.6rem;
+  margin-top: 2.4rem;
+}
+
+.shop-budget__pager[hidden] {
+  display: none !important;
+}
+
+.shop-budget__progress {
+  position: relative;
+  width: 10.4rem;
+  height: 0.2rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sbb-heading, #2c2c2c) 16%, transparent);
+}
+
+.shop-budget__progress-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 0.35rem;
+  border-radius: 999px;
+  background: var(--sbb-heading, #2c2c2c);
+  transform: translateY(-50%);
+}
+
+.shop-budget__arrows {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.shop-budget__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0.1rem solid var(--sbb-line, #2c2c2c);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sbb-line, #2c2c2c);
+  cursor: pointer;
+}
+
+.shop-budget__arrow svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.shop-budget__arrow:not(:disabled) {
+  border-color: var(--sbb-line, #2c2c2c);
+  background: var(--sbb-line, #2c2c2c);
+  color: #fff;
+}
+
+.shop-budget__arrow:disabled {
+  cursor: default;
+}
+
+.shop-budget__arrow:focus-visible {
+  outline: 0.2rem solid var(--sbb-line, #2c2c2c);
+  outline-offset: 0.25rem;
 }
 
 .shop-budget__card {
@@ -417,8 +502,9 @@ shop-budget,
     font-size: 1.3rem;
   }
 
-  .shop-budget__grid {
-    gap: 2.8rem 1.6rem;
+  .shop-budget__carousel {
+    --sbb-per-page: 3;
+    --sbb-gap: 1.6rem;
   }
 
   .shop-budget__name {
@@ -493,9 +579,9 @@ shop-budget,
     font-size: 1.5rem;
   }
 
-  .shop-budget__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3.2rem 1.6rem;
+  .shop-budget__carousel {
+    --sbb-per-page: 4;
+    --sbb-gap: 1.6rem;
   }
 }
 
@@ -533,5 +619,15 @@ shop-budget,
 @media (prefers-reduced-motion: reduce) {
   .shop-budget__buy:hover {
     filter: none;
+  }
+
+  .shop-budget__grid {
+    scroll-behavior: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shop-budget__grid {
+    scroll-behavior: smooth;
   }
 }
