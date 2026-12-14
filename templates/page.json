@@ -166,6 +166,72 @@
         "padding_bottom": 56
       }
     },
+    "test_shop_by_budget_h8Kp2": {
+      "type": "test-shop-by-budget",
+      "blocks": {
+        "budget_under_120": {
+          "type": "budget",
+          "settings": {
+            "label": "Under $120",
+            "selected_by_default": false
+          }
+        },
+        "budget_under_200": {
+          "type": "budget",
+          "settings": {
+            "label": "Under $200",
+            "selected_by_default": true
+          }
+        },
+        "budget_above_200": {
+          "type": "budget",
+          "settings": {
+            "label": "Above $200",
+            "selected_by_default": false
+          }
+        },
+        "gift_199": {
+          "type": "gift",
+          "settings": {
+            "spend_text": "Spend $199",
+            "gift_text": "1 free gift"
+          }
+        },
+        "gift_300": {
+          "type": "gift",
+          "settings": {
+            "spend_text": "Spend $300",
+            "gift_text": "2 free gifts"
+          }
+        }
+      },
+      "block_order": [
+        "budget_under_120",
+        "budget_under_200",
+        "budget_above_200",
+        "gift_199",
+        "gift_300"
+      ],
+      "name": "Shop by budget",
+      "settings": {
+        "kicker": "A gift for every price point",
+        "title": "Thoughtful gifts within budget.",
+        "anchor": "shop-by-budget",
+        "discount_percent": 15,
+        "products_to_show": 3,
+        "button_label": "Add to Cart",
+        "background_color": "#f8f4ec",
+        "heading_color": "#2c2c2c",
+        "kicker_color": "#9b3042",
+        "sale_color": "#d23b3b",
+        "badge_color": "#7c2433",
+        "badge_text_color": "#fff7f7",
+        "button_color": "#e7c48a",
+        "button_text_color": "#2f2a24",
+        "padding_top": 36,
+        "padding_bottom": 48
+      }
+    },
     "test_best_seller_UdiyzC": {
       "type": "test-best-seller",
       "name": "Best Seller",
@@ -215,6 +281,7 @@
     "test_service_info_marquee_Yg6BXh",
     "test_anchor_nav_ttwnBJ",
     "test_campaign_gifts_GkbPRJ",
+    "test_shop_by_budget_h8Kp2",
     "test_best_seller_UdiyzC",
     "featured_collection_K4ARA6"
   ]

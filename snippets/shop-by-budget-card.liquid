@@ -1,0 +1,114 @@
+{%- doc -%}
+  One shop-by-budget product card.
+
+  @param {product} product - Product from the budget's collection.
+  @param {number} [discount_percent] - Percent taken off the selling price for display.
+  @param {string} [button_label] - Label for the link to the product page.
+{%- enddoc -%}
+
+{%- liquid
+  assign discount_percent = discount_percent | default: 0 | plus: 0
+  if discount_percent < 0
+    assign discount_percent = 0
+  endif
+  if discount_percent > 90
+    assign discount_percent = 90
+  endif
+
+  assign button_label = button_label | default: 'Add to Cart' | strip
+  if button_label == blank
+    assign button_label = 'Add to Cart'
+  endif
+
+  assign variant = product.selected_or_first_available_variant
+  assign card_title = product.title
+  assign card_url = product.url
+  assign card_type = product.type | strip
+  assign lifestyle = product.featured_image
+  assign price_cents = variant.price | default: product.price | plus: 0
+  assign was_cents = variant.compare_at_price | default: 0 | plus: 0
+  assign sold_out = false
+  if product.available == false
+    assign sold_out = true
+  endif
+
+  assign discount_factor = 100 | minus: discount_percent
+  assign shown_cents = price_cents | times: discount_factor | divided_by: 100
+
+  if was_cents <= shown_cents
+    if price_cents > shown_cents
+      assign was_cents = price_cents
+    else
+      assign was_cents = 0
+    endif
+  endif
+
+  assign shown_money = shown_cents | money_with_currency
+  assign was_money = was_cents | money_with_currency
+
+  assign image_alt = card_title | default: ''
+  if lifestyle != blank and lifestyle.alt != blank
+    assign image_alt = lifestyle.alt
+  endif
+
+  assign buy_label = button_label
+  if sold_out
+    assign buy_label = 'Sold out'
+  endif
+-%}
+
+<article class="shop-budget__card">
+  <div class="shop-budget__frame">
+    <a class="shop-budget__media" href="{{ card_url }}">
+      {%- if lifestyle != blank -%}
+        {{
+          lifestyle
+          | image_url: width: 900
+          | image_tag:
+            class: 'shop-budget__photo',
+            widths: '240, 360, 540, 720, 900',
+            sizes: '(min-width: 990px) 30vw, 45vw',
+            alt: image_alt,
+            loading: 'lazy'
+        }}
+      {%- else -%}
+        {{ 'product-apparel-1' | placeholder_svg_tag: 'shop-budget__photo shop-budget__photo--placeholder' }}
+      {%- endif -%}
+    </a>
+    {%- if discount_percent > 0 -%}
+      <p class="shop-budget__badge">Extra {{ discount_percent }}% OFF</p>
+    {%- endif -%}
+  </div>
+
+  <div class="shop-budget__body">
+    {%- if card_type != blank -%}
+      <p class="shop-budget__type">{{ card_type | escape }}</p>
+    {%- endif -%}
+    {%- if card_title != blank -%}
+      <h3 class="shop-budget__name">
+        <a href="{{ card_url }}">{{ card_title | escape }}</a>
+      </h3>
+    {%- endif -%}
+    <p class="shop-budget__prices">
+      <span class="shop-budget__price">{{ shown_money }}</span>
+      {%- if was_cents > shown_cents -%}
+        <s class="shop-budget__compare">
+          <span class="visually-hidden">Original price </span>
+          {{- was_money -}}
+        </s>
+      {%- endif -%}
+    </p>
+    {%- if discount_percent > 0 -%}
+      <p class="shop-budget__note">*Price shown applied {{ discount_percent }}% discount.</p>
+    {%- endif -%}
+    <div class="shop-budget__action">
+      <a
+        class="shop-budget__buy{% if sold_out %} is-sold-out{% endif %}"
+        href="{{ card_url }}"
+      >
+        {{ buy_label | escape }}
+        <span class="visually-hidden">, {{ card_title | escape }}</span>
+      </a>
+    </div>
+  </div>
+</article>
