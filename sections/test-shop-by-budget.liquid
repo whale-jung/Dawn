@@ -212,50 +212,17 @@
             {% endunless %}
           >
             {%- if show_products -%}
-              <div class="shop-budget__carousel" data-carousel>
-                <ul class="shop-budget__grid" data-scroller role="list">
-                  {%- for product in budget_collection.products -%}
-                    <li class="shop-budget__item">
-                      {% render 'shop-by-budget-card',
-                        product: product,
-                        discount_percent: discount_percent,
-                        button_label: button_label
-                      %}
-                    </li>
-                  {%- endfor -%}
-                </ul>
-                <div class="shop-budget__pager" data-pager hidden>
-                  <div
-                    class="shop-budget__progress"
-                    data-progress
-                    role="progressbar"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    aria-valuenow="0"
-                    aria-label="Products"
-                  >
-                    <span class="shop-budget__progress-thumb" data-thumb></span>
-                  </div>
-                  <div class="shop-budget__arrows">
-                    <button
-                      class="shop-budget__arrow"
-                      type="button"
-                      data-dir="-1"
-                      aria-label="Previous products"
-                      disabled
-                    >
-                      <svg viewBox="0 0 20 20" aria-hidden="true">
-                        <path d="M12.2 4.2 6.4 10l5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </button>
-                    <button class="shop-budget__arrow" type="button" data-dir="1" aria-label="Next products">
-                      <svg viewBox="0 0 20 20" aria-hidden="true">
-                        <path d="M7.8 4.2 13.6 10l-5.8 5.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <ul class="shop-budget__grid" role="list">
+                {%- for product in budget_collection.products -%}
+                  <li class="shop-budget__item">
+                    {% render 'shop-by-budget-card',
+                      product: product,
+                      discount_percent: discount_percent,
+                      button_label: button_label
+                    %}
+                  </li>
+                {%- endfor -%}
+              </ul>
             {%- elsif request.design_mode -%}
               <p class="shop-budget__empty">Select a collection to show products in this budget.</p>
             {%- endif -%}
@@ -273,21 +240,10 @@
         if (this.ready) return;
         this.ready = true;
         this.tabs = [...this.querySelectorAll('[role="tab"]')];
-        this.scrollers = [...this.querySelectorAll('[data-scroller]')];
         this.onClick = this.onClick.bind(this);
         this.onKeydown = this.onKeydown.bind(this);
-        this.onCarouselScroll = this.onCarouselScroll.bind(this);
-        this.onResize = this.onResize.bind(this);
         this.addEventListener('click', this.onClick);
         this.addEventListener('keydown', this.onKeydown);
-        this.scrollers.forEach((scroller) => {
-          scroller.addEventListener('scroll', this.onCarouselScroll, { passive: true });
-        });
-        this.resizeObserver = new ResizeObserver(this.onResize);
-        this.querySelectorAll('[data-carousel]').forEach((carousel) => {
-          this.resizeObserver.observe(carousel);
-        });
-        this.syncCarousels();
       }
 
       disconnectedCallback() {
@@ -295,18 +251,9 @@
         this.ready = false;
         this.removeEventListener('click', this.onClick);
         this.removeEventListener('keydown', this.onKeydown);
-        this.scrollers.forEach((scroller) => {
-          scroller.removeEventListener('scroll', this.onCarouselScroll);
-        });
-        this.resizeObserver?.disconnect();
       }
 
       onClick(event) {
-        const arrow = event.target.closest('[data-dir]');
-        if (arrow && this.contains(arrow)) {
-          this.pageCarousel(arrow);
-          return;
-        }
         const tab = event.target.closest('[role="tab"]');
         if (!tab || !this.contains(tab)) return;
         this.select(tab);
@@ -340,65 +287,6 @@
           const panel = panelId ? this.querySelector('#' + escapeId(panelId)) : null;
           if (panel) panel.hidden = !selected;
         });
-        requestAnimationFrame(() => this.syncCarousels());
-      }
-
-      onCarouselScroll(event) {
-        const carousel = event.currentTarget.closest('[data-carousel]');
-        if (carousel) this.syncCarousel(carousel);
-      }
-
-      onResize() {
-        this.syncCarousels();
-      }
-
-      syncCarousels() {
-        this.querySelectorAll('[data-carousel]').forEach((carousel) => this.syncCarousel(carousel));
-      }
-
-      syncCarousel(carousel) {
-        const scroller = carousel.querySelector('[data-scroller]');
-        const pager = carousel.querySelector('[data-pager]');
-        const progress = carousel.querySelector('[data-progress]');
-        const thumb = carousel.querySelector('[data-thumb]');
-        const prev = carousel.querySelector('[data-dir="-1"]');
-        const next = carousel.querySelector('[data-dir="1"]');
-        if (!scroller || !pager || carousel.closest('[hidden]')) return;
-
-        const max = scroller.scrollWidth - scroller.clientWidth;
-        const overflow = max > 4;
-        pager.hidden = !overflow;
-        if (!overflow) return;
-
-        const track = progress.clientWidth;
-        const thumbWidth = thumb.getBoundingClientRect().width;
-        const travel = Math.max(track - thumbWidth, 0);
-        const x = max > 0 ? (scroller.scrollLeft / max) * travel : 0;
-        thumb.style.left = `${x}px`;
-        progress.setAttribute('aria-valuenow', String(max > 0 ? Math.round((scroller.scrollLeft / max) * 100) : 0));
-        prev.disabled = scroller.scrollLeft <= 2;
-        next.disabled = scroller.scrollLeft >= max - 2;
-      }
-
-      pageCarousel(button) {
-        if (button.disabled) return;
-        const scroller = button.closest('[data-carousel]')?.querySelector('[data-scroller]');
-        if (!scroller) return;
-        const distance = this.pageDistance(scroller);
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        scroller.scrollBy({
-          left: Number(button.dataset.dir) * distance,
-          behavior: reduce ? 'auto' : 'smooth',
-        });
-      }
-
-      pageDistance(scroller) {
-        const item = scroller.querySelector('.shop-budget__item');
-        if (!item) return scroller.clientWidth;
-        const gap = parseFloat(getComputedStyle(scroller).columnGap) || 0;
-        const itemWidth = item.getBoundingClientRect().width;
-        const per = Math.max(1, Math.round((scroller.clientWidth + gap) / (itemWidth + gap)));
-        return per * (itemWidth + gap);
       }
     }
 
