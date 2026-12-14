@@ -208,19 +208,21 @@ shop-budget,
 
 .shop-budget__progress {
   position: relative;
-  width: 10.4rem;
-  height: 0.2rem;
+  flex: 0 0 auto;
+  width: 11.2rem;
+  height: 0.1rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--sbb-heading, #2c2c2c) 16%, transparent);
+  background: #ddd6cc;
 }
 
 .shop-budget__progress-thumb {
   position: absolute;
   top: 50%;
   left: 0;
-  height: 0.35rem;
+  width: 3.6rem;
+  height: 0.3rem;
   border-radius: 999px;
-  background: var(--sbb-heading, #2c2c2c);
+  background: #1c1c1c;
   transform: translateY(-50%);
 }
 
@@ -233,29 +235,29 @@ shop-budget,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 4.4rem;
-  height: 4.4rem;
+  width: 3.6rem;
+  height: 3.6rem;
   margin: 0;
   padding: 0;
-  border: 0.1rem solid var(--sbb-line, #2c2c2c);
+  border: 0.1rem solid #c4beb4;
   border-radius: 50%;
   background: transparent;
-  color: var(--sbb-line, #2c2c2c);
+  color: #2a2a2a;
+  line-height: 0;
   cursor: pointer;
+  appearance: none;
 }
 
 .shop-budget__arrow svg {
-  width: 1.8rem;
-  height: 1.8rem;
-}
-
-.shop-budget__arrow:not(:disabled) {
-  border-color: var(--sbb-line, #2c2c2c);
-  background: var(--sbb-line, #2c2c2c);
-  color: #fff;
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
 }
 
 .shop-budget__arrow:disabled {
+  border-color: #1c1c1c;
+  background: #1c1c1c;
+  color: #fff;
   cursor: default;
 }
 

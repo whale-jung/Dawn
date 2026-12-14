@@ -367,12 +367,10 @@
         pager.hidden = !overflow;
         if (!overflow) return;
 
-        const ratio = scroller.clientWidth / scroller.scrollWidth;
         const track = progress.clientWidth;
-        const thumbWidth = Math.max(track * ratio, 28);
+        const thumbWidth = thumb.getBoundingClientRect().width;
         const travel = Math.max(track - thumbWidth, 0);
         const x = max > 0 ? (scroller.scrollLeft / max) * travel : 0;
-        thumb.style.width = `${thumbWidth}px`;
         thumb.style.left = `${x}px`;
         progress.setAttribute('aria-valuenow', String(max > 0 ? Math.round((scroller.scrollLeft / max) * 100) : 0));
         prev.disabled = scroller.scrollLeft <= 2;
