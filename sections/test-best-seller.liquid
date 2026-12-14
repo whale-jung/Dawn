@@ -1,6 +1,15 @@
 {{ 'section-best-seller.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
+  assign anchor_entry = section.settings.anchor
+  assign anchor_id = ''
+  if anchor_entry != blank
+    assign anchor_id = anchor_entry.anchor_id.value | strip
+    if anchor_id contains '#'
+      assign anchor_id = anchor_id | split: '#' | last | strip
+    endif
+  endif
+
   assign products = section.settings['best-seller-product-list']
   assign product_count = products.size | default: 0
   assign discount_percent = section.settings.discount_percent | default: 15
@@ -29,7 +38,12 @@
 {%- endstyle -%}
 
 {%- if product_count > 0 or request.design_mode -%}
-  <div class="best-seller__shell">
+  <div
+    class="best-seller__shell"
+    {% if anchor_id != blank %}
+      id="{{ anchor_id | escape }}"
+    {% endif %}
+  >
   <div class="best-seller__inner page-width">
     {%- if heading != blank -%}
       {%- assign heading_escaped = heading | escape -%}
@@ -90,6 +104,13 @@
       "label": "Title",
       "default": "Best sellers of the season.\nBeloved, for good reason.",
       "info": "Each line break becomes a new line. A single line breaks after each period."
+    },
+    {
+      "type": "metaobject",
+      "id": "anchor",
+      "label": "Anchor",
+      "metaobject_type": "holiday_page_anchor_list",
+      "info": "Pick one holiday anchor. This section uses that entry's anchor id, so the anchor navigation can scroll here."
     },
     {
       "type": "product_list",

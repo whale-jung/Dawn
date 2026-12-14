@@ -171,6 +171,7 @@
       "name": "Best Seller",
       "settings": {
         "best-seller-title": "Best sellers of the season. Beloved, for good reason",
+        "anchor": "best-sellers",
         "best-seller-product-list": [
           "home-cushion-30",
           "home-glass-250",

@@ -28,6 +28,7 @@
   background: var(--bs-bg);
   color: #fff;
   padding: var(--bs-pad-top) 0 var(--bs-pad-bottom);
+  scroll-margin-top: calc(var(--anchor-nav-height, 0px) + 12px);
 }
 
 .best-seller__inner {
