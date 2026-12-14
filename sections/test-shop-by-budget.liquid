@@ -50,6 +50,9 @@
     --sbb-button-text: {{ section.settings.button_text_color }};
     --sbb-pad-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
     --sbb-pad-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     background: {{ section.settings.background_color }};
   }
 
