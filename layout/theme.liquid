@@ -415,5 +415,9 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
+
+    {%- if template.suffix == 'holiday-page' or page.handle == 'holiday-page' or page.handle == 'holiday-sale' -%}
+      {% render 'holiday-snow' %}
+    {%- endif -%}
   </body>
 </html>
