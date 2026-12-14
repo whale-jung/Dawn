@@ -166,6 +166,29 @@
         "padding_bottom": 56
       }
     },
+    "test_best_seller_UdiyzC": {
+      "type": "test-best-seller",
+      "name": "Best Seller",
+      "settings": {
+        "best-seller-title": "Best sellers of the season. Beloved, for good reason",
+        "best-seller-product-list": [
+          "home-cushion-30",
+          "home-glass-250",
+          "home-tray-18",
+          "home-vase-30"
+        ],
+        "discount_percent": 15,
+        "button_label": "Buy Now",
+        "background_color": "#2e323b",
+        "heading_color": "#ffffff",
+        "button_background": "#edcb92",
+        "button_text": "#645035",
+        "save_background": "#8a2334",
+        "save_text": "#fff6f7",
+        "padding_top": 36,
+        "padding_bottom": 48
+      }
+    },
     "test_shop_by_budget_h8Kp2": {
       "type": "test-shop-by-budget",
       "blocks": {
@@ -173,6 +196,7 @@
           "type": "budget",
           "settings": {
             "label": "Under $120",
+            "collection": "",
             "selected_by_default": false
           }
         },
@@ -180,6 +204,7 @@
           "type": "budget",
           "settings": {
             "label": "Under $200",
+            "collection": "",
             "selected_by_default": true
           }
         },
@@ -187,6 +212,7 @@
           "type": "budget",
           "settings": {
             "label": "Above $200",
+            "collection": "",
             "selected_by_default": false
           }
         },
@@ -230,19 +256,6 @@
         "button_text_color": "#2f2a24",
         "padding_top": 36,
         "padding_bottom": 48
-      }
-    },
-    "test_best_seller_UdiyzC": {
-      "type": "test-best-seller",
-      "name": "Best Seller",
-      "settings": {
-        "best-seller-title": "Best sellers of the season. Beloved, for good reason",
-        "best-seller-product-list": [
-          "home-cushion-30",
-          "home-glass-250",
-          "home-tray-18",
-          "home-vase-30"
-        ]
       }
     },
     "featured_collection_K4ARA6": {
