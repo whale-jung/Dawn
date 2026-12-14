@@ -166,54 +166,30 @@
         "padding_bottom": 56
       }
     },
-    "test_best_seller_UdiyzC": {
-      "type": "test-best-seller",
-      "name": "Best Seller",
-      "settings": {
-        "best-seller-title": "Best sellers of the season. Beloved, for good reason",
-        "anchor": "best-sellers",
-        "best-seller-product-list": [
-          "home-cushion-30",
-          "home-glass-250",
-          "home-tray-18",
-          "home-vase-30"
-        ],
-        "discount_percent": 15,
-        "button_label": "Buy Now",
-        "background_color": "#2e323b",
-        "heading_color": "#ffffff",
-        "button_background": "#edcb92",
-        "button_text": "#645035",
-        "save_background": "#8a2334",
-        "save_text": "#fff6f7",
-        "padding_top": 36,
-        "padding_bottom": 48
-      }
-    },
     "test_shop_by_budget_h8Kp2": {
       "type": "test-shop-by-budget",
       "blocks": {
         "budget_under_120": {
           "type": "budget",
           "settings": {
-            "label": "Under $120",
-            "collection": "",
+            "label": "Clock",
+            "collection": "clock",
             "selected_by_default": false
           }
         },
         "budget_under_200": {
           "type": "budget",
           "settings": {
-            "label": "Under $200",
-            "collection": "",
+            "label": "Candle",
+            "collection": "candle",
             "selected_by_default": true
           }
         },
         "budget_above_200": {
           "type": "budget",
           "settings": {
-            "label": "Above $200",
-            "collection": "",
+            "label": "Towel",
+            "collection": "towel",
             "selected_by_default": false
           }
         },
@@ -221,14 +197,16 @@
           "type": "gift",
           "settings": {
             "spend_text": "Spend $199",
-            "gift_text": "1 free gift"
+            "gift_text": "1 free gift",
+            "image": "shopify://shop_images/home-glass-200-model-dec08.png"
           }
         },
         "gift_300": {
           "type": "gift",
           "settings": {
             "spend_text": "Spend $300",
-            "gift_text": "2 free gifts"
+            "gift_text": "2 free gifts",
+            "image": "shopify://shop_images/home-cushion-60-model-dec08.png"
           }
         }
       },
@@ -255,6 +233,30 @@
         "badge_text_color": "#fff7f7",
         "button_color": "#e7c48a",
         "button_text_color": "#2f2a24",
+        "padding_top": 36,
+        "padding_bottom": 48
+      }
+    },
+    "test_best_seller_UdiyzC": {
+      "type": "test-best-seller",
+      "name": "Best Seller",
+      "settings": {
+        "best-seller-title": "Best sellers of the season. Beloved, for good reason",
+        "anchor": "best-sellers",
+        "best-seller-product-list": [
+          "home-cushion-30",
+          "home-glass-250",
+          "home-tray-18",
+          "home-vase-30"
+        ],
+        "discount_percent": 15,
+        "button_label": "Buy Now",
+        "background_color": "#2e323b",
+        "heading_color": "#ffffff",
+        "button_background": "#edcb92",
+        "button_text": "#645035",
+        "save_background": "#8a2334",
+        "save_text": "#fff6f7",
         "padding_top": 36,
         "padding_bottom": 48
       }
